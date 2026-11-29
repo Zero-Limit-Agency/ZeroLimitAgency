@@ -30,7 +30,7 @@ Appliquer la migration TV du dépôt Agency avant de publier ce commit. Elle cr�
 psql "$AGENCY_DB_ADMIN_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261129143850_zero_limit_tv_editorial.sql
 ```
 
-Pour publier les aperçus sur une instance où le fil existe déjà, appliquer uniquement `20261129183200_zero_limit_tv_previews.sql`. Elle reprend la dernière date d’ajout connue (`verified_at`) pour les posts existants, puis conserve une date d’ajout indépendante des futures mises à jour.
+Pour publier les aperçus sur une instance où le fil existe déjà, appliquer uniquement `20261129184412_zero_limit_tv_previews.sql`. Elle reprend la dernière date d’ajout connue (`verified_at`) pour les posts existants, puis conserve une date d’ajout indépendante des futures mises à jour.
 
 ## Vérifier les sites
 
