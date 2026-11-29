@@ -42,7 +42,6 @@ export function DeleteApplicationButton({ applicationId, variant = "default" }) 
 
       window.setTimeout(() => {
         router.push("/admin");
-        router.refresh();
       }, 500);
     } catch (error) {
       setState({

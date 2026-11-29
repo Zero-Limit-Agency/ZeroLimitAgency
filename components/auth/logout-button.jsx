@@ -22,7 +22,6 @@ export function LogoutButton({ className = "button button-dark", label = "Se dé
       });
       if (!response.ok) throw new Error("Logout failed");
       router.push("/connexion");
-      router.refresh();
     } catch {
       setError("Déconnexion impossible. Réessayez.");
     } finally {

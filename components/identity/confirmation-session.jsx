@@ -19,7 +19,7 @@ export function ConfirmationSession() {
       });
       setState({ status: "success", message: "Votre adresse est confirmée. Redirection…" });
       history.replaceState(null, "", location.pathname);
-      router.replace(next); router.refresh();
+      router.replace(next);
     } catch (error) {
       setState({ status: "error", message: error.result?.error || "Confirmation impossible pour le moment. Réessayez." });
     }

@@ -12,7 +12,7 @@ export function OnboardingForm({ profile, next }) {
     try {
       const result = await requestCoreJson("/api/id/onboarding", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(data)) });
       if (!result.redirectTo) throw new Error("Missing destination");
-      router.replace(result.redirectTo); router.refresh();
+      router.replace(result.redirectTo);
     } catch (error) {
       setError(error.result?.error || "Enregistrement impossible. Réessayez dans quelques instants.");
     } finally { setLoading(false); }

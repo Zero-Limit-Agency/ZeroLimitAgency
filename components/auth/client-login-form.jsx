@@ -45,7 +45,6 @@ export function ClientLoginForm() {
       });
 
       router.push(result.redirectTo || "/espace-client");
-      router.refresh();
     } catch (error) {
       setState({
         status: "error",
@@ -79,7 +78,6 @@ export function ClientLoginForm() {
     });
 
     router.push("/espace-client/demo");
-    router.refresh();
   }
 
   async function handleForgotPassword(event) {
