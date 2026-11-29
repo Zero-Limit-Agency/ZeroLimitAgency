@@ -1,6 +1,6 @@
 import { requireAdminApiSession } from "@/lib/auth/api-guards";
 import { recordAuditEvent } from "@/lib/security/audit-log";
-import { loadTvEmbed, parseTvPostLink } from "@/lib/tv-post";
+import { loadTvEmbed, loadTvPostMetadata, parseTvPostLink } from "@/lib/tv-post";
 import { getTvMaintenance, listTvPosts, removeTvPost, saveTvPost, setTvMaintenance } from "@/lib/tv-store";
 
 const fail = (error, status) => Response.json({ success: false, error }, { status });
@@ -53,6 +53,7 @@ export async function POST(request) {
       ? error.message : "X n’a pas renvoyé de publication exploitable. Réessaie dans quelques minutes.", 422);
   }
   try {
+    Object.assign(record, await loadTvPostMetadata(post));
     await saveTvPost(record);
     await audit(guard.session, "publish", post.id);
     return Response.json({ success: true, post: record });
