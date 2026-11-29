@@ -15,6 +15,7 @@ const settings = new Map();
 const posts = new Map();
 const audit = [];
 let authCalls = 0;
+let limiterAvailable = false;
 const adminUser = { id: "00000000-0000-4000-8000-000000000001", email: "agency-admin@example.test" };
 const clientUser = { id: "00000000-0000-4000-8000-000000000002", email: "agency-client@example.test" };
 
@@ -26,6 +27,13 @@ const database = createServer(async (req, res) => {
   for await (const chunk of req) body += chunk;
   const data = body ? JSON.parse(body) : null;
   const path = url.pathname;
+  if (path === "/rest/v1/rpc/agency_take_rate_limit") {
+    if (req.headers.authorization !== "Bearer tv-local-service" ||
+        !data?.p_key?.startsWith("zla:rate-limit:production:")) {
+      return send({}, 403);
+    }
+    return limiterAvailable ? send([1, data.p_window_ms]) : send({}, 503);
+  }
   if (path === "/auth/v1/token") {
     authCalls += 1;
     return send({ user: adminUser, access_token: "tv-fixture-admin", refresh_token: "tv-fixture-refresh" });
@@ -66,19 +74,11 @@ const database = createServer(async (req, res) => {
 database.listen(0, "127.0.0.1");
 await once(database, "listening");
 
-// Intercept the remote providers in the local Next process. The Supabase fixture uses local HTTP.
+// Intercept only X oEmbed in the local Next process. The Supabase fixture uses local HTTP.
 const preload = `
 const originalFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = (input, options) => {
   const url = new URL(input instanceof Request ? input.url : input);
-  if (url.origin === "https://tv-redis.example.test") {
-    const [command, , , key, ttl] = JSON.parse(options.body);
-    if (command !== "EVAL" || !key.startsWith("zla:rate-limit:production:") ||
-        options.headers.Authorization !== "Bearer tv-redis-fixture") {
-      return Promise.resolve(new Response(null, { status: 403 }));
-    }
-    return Promise.resolve(Response.json({ result: [1, Number(ttl)] }));
-  }
   if (url.origin === "https://publish.twitter.com" && url.pathname === "/oembed") {
     if (url.searchParams.get("url") !== ${JSON.stringify(tweetUrl)}) return Promise.resolve(new Response(null, { status: 429 }));
     return Promise.resolve(Response.json({
@@ -97,8 +97,7 @@ const server = spawn(process.execPath, [
     ...process.env, VERCEL_ENV: "production", NEXT_PUBLIC_APP_URL: "", RATE_LIMIT_KEY_PREFIX: "zla:rate-limit",
     NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${database.address().port}`,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: "tv-local-anon", SUPABASE_SERVICE_ROLE_KEY: "tv-local-service",
-    RATE_LIMIT_REDIS_URL: "", RATE_LIMIT_REDIS_TOKEN: "",
-    KV_REST_API_URL: "https://tv-redis.example.test", KV_REST_API_TOKEN: "tv-redis-fixture",
+    RATE_LIMIT_PROVIDER: "supabase",
   },
   stdio: ["ignore", "inherit", "inherit"]
 });
@@ -163,6 +162,10 @@ try {
   });
   assert.equal(remoteOrigin.status, 403);
   assert.match(await remoteOrigin.text(), /Origine de requête non autorisée/);
+  const unavailable = await call(agency, "/api/id/login", { method: "POST", payload: loginPayload });
+  assert.equal(unavailable.status, 503);
+  assert.equal(authCalls, 0, "Auth must remain protected if the shared limiter is unavailable");
+  limiterAvailable = true;
   const emptyLogin = await call(agency, "/api/id/login", { method: "POST", payload: {} });
   assert.equal(emptyLogin.status, 400, await emptyLogin.text());
   assert.equal(authCalls, 0, "CSRF and empty credentials must be rejected before Supabase Auth");

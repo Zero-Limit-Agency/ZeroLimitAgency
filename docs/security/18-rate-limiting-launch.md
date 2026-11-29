@@ -1,4 +1,4 @@
-# Rate limiting / Redis — qualification avant lancement
+# Limitation distribuée des requêtes
 
 Audit du 6 octobre 2026, depuis `main` à `85a8925` (Auth #84 incluse).
 La branche de référence `security/runtime-launch-qualification` est absente des
@@ -49,40 +49,56 @@ Les appels directs à Supabase ne passent pas par ce limiteur : conserver les
 protections Auth natives (quotas email/login) et RLS. Les quotas IP ne sont ni
 une protection DDoS ni une défense complète contre un botnet. Les blocages
 honeypot dits « permanents » restent locaux au processus ; la protection
-partagée repose sur Redis, pas sur cette blacklist. Les IP NAT partagent un
+partagée repose sur le compteur distribué. Les IP NAT partagent un
 quota ; les alias historiques ont des budgets distincts explicités ci-dessus.
 
 ## Politique retenue
 
-| Environnement | Redis absent | Redis configuré mais en panne | Redis OK |
+| Environnement | Compteur distribué absent | Compteur configuré mais en panne | Compteur disponible |
 | --- | --- | --- | --- |
-| Local/dev | Mémoire par processus | Repli mémoire, log borné | Redis si sélectionné/configuré |
-| Vercel Preview | Mémoire par instance, Preview utilisable | Repli mémoire, log borné | Redis si sélectionné/configuré |
+| Local/dev | Mémoire par processus | Repli mémoire, log borné | Provider sélectionné/configuré |
+| Vercel Preview | Mémoire par instance, Preview utilisable | Repli mémoire, log borné | Provider sélectionné/configuré |
 | Production | 503 sur les seules routes utilisant le limiteur | 503, aucun repli local | Compteur partagé, dépassement = 429 |
 
 `VERCEL_ENV=preview` ou `development` autorise le mode non-production, même si
 `NODE_ENV=production` (cas normal d'un build Preview). `VERCEL_ENV=production`,
 une valeur inconnue, `VERCEL=1` sans environnement connu, ou `NODE_ENV=production`
-sans environnement explicite impose Redis. Ne jamais redéfinir les variables
+sans environnement explicite impose un compteur distribué. Ne jamais redéfinir les variables
 système Vercel pour contourner cette politique. Un `next start` local peut être
 qualifié avec `VERCEL_ENV=development`.
 
 En production, `RATE_LIMIT_PROVIDER=local`, une faute de frappe ou l'ancien
-`RATE_LIMIT_FAIL_CLOSED=false` ne désactive pas Redis. Ce dernier flag est
+`RATE_LIMIT_FAIL_CLOSED=false` ne désactive pas la limitation distribuée. Ce dernier flag est
 obsolète et ignoré partout ; `true` ne doit pas casser Preview.
 En dev/Preview, provider `redis` tente Redis, provider absent utilise Redis si
 une variable Redis est présente, provider `local` utilise la mémoire.
 
 Une panne rend temporairement indisponibles **toutes les mutations déjà
-limitées**, y compris certaines actions Core/admin ; les lectures, pages et
-routes non limitées ne dépendent pas de Redis. C'est un compromis explicite :
-une mémoire serverless ne fournit aucune borne globale fiable. Pas de nouvel
-achat ou service provisionné dans ce chantier ; réutiliser un Redis REST
-compatible existant si disponible. Ne pas lancer Production sans qualification.
+limitées**, y compris certaines actions Core/admin. Les pages et les routes
+hors quota restent accessibles. La mémoire serverless ne fournit aucune borne
+globale fiable. En l’absence de `RATE_LIMIT_PROVIDER=supabase`, le code attend
+Redis en production.
 
 ## Configuration externe exacte
 
 Dans Vercel, scope **Production**, variables serveur uniquement :
+
+### Supabase Agency
+
+Appliquer la migration `20261129155441_agency_rate_limit.sql` à la base Agency.
+Elle ajoute `agency_rate_limit.buckets` et `public.agency_take_rate_limit`.
+Le rôle `service_role` est seul autorisé à appeler la fonction via la Data API.
+La fonction incrémente un compteur atomique, conserve l’expiration du premier
+appel et efface au plus vingt anciennes entrées par appel. Les clés contiennent
+une empreinte SHA-256 de l’identité et de l’action, sans adresse IP en clair.
+
+Définir `RATE_LIMIT_PROVIDER=supabase` dans le projet `z0agency` en Production,
+puis redéployer. Les variables Supabase serveur déjà utilisées par Agency
+restent la source de configuration. Le contrôle `npm run verify:tv` envoie un
+formulaire vide à `/api/id/login` et attend HTTP 400 après le contrôle d’origine
+et la validation du compteur, sans appeler Supabase Auth.
+
+### Redis REST
 
 Pour Upstash for Redis installé depuis le Marketplace Vercel, connecter la
 ressource à `z0agency` en **Production** avec le préfixe par défaut. Le code lit
@@ -94,8 +110,8 @@ autre fournisseur REST ou une connexion manuelle, utiliser la paire suivante.
   `{"result":[compteur,ttl_ms]}` avec deux nombres entiers.
 - `RATE_LIMIT_REDIS_TOKEN` : token Bearer autorisé à exécuter `EVAL` et les
   commandes `INCR`, `PTTL`, `PEXPIRE` sur le préfixe concerné. Token en secret.
-- `RATE_LIMIT_PROVIDER=redis` : explicite/recommandé, mais la production exige
-  Redis même si cette variable manque.
+- `RATE_LIMIT_PROVIDER=redis` : sélection explicite. Redis est aussi le choix
+  de production lorsque le provider reste implicite.
 - `RATE_LIMIT_KEY_PREFIX=zla:rate-limit` : facultatif. Choisir un préfixe unique
   par application si le Redis est partagé. L'environnement est automatiquement
   ajouté au préfixe, donc Preview ne consomme jamais le quota Production.
@@ -125,11 +141,12 @@ l'ingress avant lancement pour éviter des 429 partagés entre utilisateurs.
 
 ## Panne et exploitation
 
-- Redis manquant, erreur HTTP/JSON/réseau, résultat invalide, timeout : 503,
+- Compteur manquant, erreur HTTP/JSON/réseau, résultat invalide, timeout : 503,
   `Retry-After: 30`, `Cache-Control: no-store` en production. Pas d'appel métier
   après le refus. Rétablissement automatique à la prochaine requête valide.
 - Quota dépassé : 429, `Retry-After` dérivé du TTL (minimum 1 s), remaining=0.
-- Message `[rate-limit] Redis unavailable` au plus une fois/minute/processus ;
+- Message `[rate-limit] Redis unavailable` ou `[rate-limit] Supabase unavailable`
+  au plus une fois par minute et par processus ;
   aucun token, URL, IP, corps de réponse ou exception fournisseur n'est loggé.
   Surveiller ces logs et les 503/429 dans l'observabilité existante.
 - Vérifier avant promotion les flux normaux de login/signup/recovery/contact
@@ -178,7 +195,7 @@ Fichiers du chantier : `lib/security/rate-limit.js`,
 `tests/security/auth-gotrue-corrections.test.mjs`,
 `tests/e2e/core-reliability.mjs`, `tests/e2e/account-space-entry.mjs`.
 
-**Verdict : launch-blocking tant que le Redis Production et le vrai ingress
+**Verdict : launch-blocking tant que le compteur Production et le vrai ingress
 n'ont pas été configurés/qualifiés.** Les vérifications repo réussissent, mais
 ne constituent pas une preuve de configuration Vercel ni de disponibilité du
 Redis externe. Aucun secret déployé n'a été consulté ou changé et aucun service
