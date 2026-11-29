@@ -178,7 +178,8 @@ select:focus-visible {
   pointer-events: none;
   z-index: -1;
 }
-.banner.banner-with-artwork {
+.banner.banner-with-artwork,
+.banner.banner-with-artwork:has(.slide-controls) {
   display: block;
   min-height: 0;
   padding: 0;
