@@ -67,12 +67,37 @@ try {
 } catch {}
 
 let slide = 0;
-const slides = () => [{ fr: copy.fr, en: copy.en }, ...brand.slides];
+const slides = () => brand.slides.length ? brand.slides : [{ fr: copy.fr, en: copy.en }];
 
 function renderSlide() {
-  const content = slides()[slide][language];
-  for (const key of ["title", "subtitle", "deck"])
-    document.querySelector(`[data-i="${key}"]`).textContent = content[key];
+  const current = slides()[slide];
+  const banner = document.querySelector(".banner");
+  banner.querySelector(".banner-artwork")?.remove();
+  const artwork = Boolean(current.image);
+  banner.classList.toggle("banner-with-artwork", artwork);
+  for (const selector of [".lead", ".topics"]) banner.querySelector(selector).hidden = artwork;
+  if (artwork) {
+    const visual = image(current.image, current[language]?.alt || current.fr?.alt || "Zero Limit TV");
+    visual.width = 2496;
+    visual.height = 640;
+    visual.className = "banner-artwork";
+    if (current.href) {
+      const link = document.createElement("a");
+      link.href = current.href;
+      link.className = "banner-artwork";
+      visual.className = "";
+      link.append(visual);
+      banner.prepend(link);
+    } else banner.prepend(visual);
+    banner.removeAttribute("aria-labelledby");
+    banner.setAttribute("aria-label", copy[language].feature);
+  } else {
+    banner.removeAttribute("aria-label");
+    banner.setAttribute("aria-labelledby", "headline");
+    const content = current[language];
+    for (const key of ["title", "subtitle", "deck"])
+      document.querySelector(`[data-i="${key}"]`).textContent = content[key];
+  }
   byId("slide-position").textContent = `${slide + 1} / ${slides().length}`;
   document.querySelector(".slide-controls").hidden = slides().length < 2;
 }

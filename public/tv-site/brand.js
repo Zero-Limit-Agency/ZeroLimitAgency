@@ -4,4 +4,5 @@ export const brand = {
   tiktok: null,
   discord: null,
   slides: [],
+  // Image slides accept image, optional href, and fr/en objects containing alt.
 };
