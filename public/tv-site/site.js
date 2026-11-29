@@ -67,28 +67,35 @@ try {
 } catch {}
 
 let slide = 0;
+let slideTimer;
 const slides = () => brand.slides.length ? brand.slides : [{ fr: copy.fr, en: copy.en }];
 
 function renderSlide() {
   const current = slides()[slide];
   const banner = document.querySelector(".banner");
-  banner.querySelector(".banner-artwork")?.remove();
   const artwork = Boolean(current.image);
   banner.classList.toggle("banner-with-artwork", artwork);
   for (const selector of [".lead", ".topics"]) banner.querySelector(selector).hidden = artwork;
   if (artwork) {
-    const visual = image(current.image, current[language]?.alt || current.fr?.alt || "Zero Limit TV");
-    visual.width = 2496;
-    visual.height = 640;
-    visual.className = "banner-artwork";
-    if (current.href) {
-      const link = document.createElement("a");
-      link.href = current.href;
-      link.className = "banner-artwork";
-      visual.className = "";
-      link.append(visual);
-      banner.prepend(link);
-    } else banner.prepend(visual);
+    let track = banner.querySelector(".banner-track");
+    if (!track) {
+      track = document.createElement("div");
+      track.className = "banner-track";
+      banner.prepend(track);
+    }
+    track.replaceChildren(...slides().map((item, index) => {
+      const visual = image(item.image, item[language]?.alt || item.fr?.alt || "Zero Limit TV");
+      visual.width = 2496;
+      visual.height = 640;
+      const frame = document.createElement(item.href ? "a" : "div");
+      frame.className = "banner-artwork";
+      if (item.href) frame.href = item.href;
+      frame.inert = index !== slide;
+      frame.setAttribute("aria-hidden", String(index !== slide));
+      frame.append(visual);
+      return frame;
+    }));
+    track.style.transform = `translateX(-${slide * 100}%)`;
     banner.removeAttribute("aria-labelledby");
     banner.setAttribute("aria-label", copy[language].feature);
   } else {
@@ -98,7 +105,23 @@ function renderSlide() {
     for (const key of ["title", "subtitle", "deck"])
       document.querySelector(`[data-i="${key}"]`).textContent = content[key];
   }
-  byId("slide-position").textContent = `${slide + 1} / ${slides().length}`;
+  const dots = banner.querySelector(".slide-dots");
+  if (!dots.children.length) {
+    slides().forEach((_, index) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.addEventListener("click", () => {
+        slide = index;
+        renderSlide();
+        restartSlides();
+      });
+      dots.append(dot);
+    });
+  }
+  [...dots.children].forEach((dot, index) => {
+    dot.setAttribute("aria-label", (language === "fr" ? "Bannière " : "Banner ") + (index + 1));
+    dot.setAttribute("aria-pressed", String(index === slide));
+  });
   document.querySelector(".slide-controls").hidden = slides().length < 2;
 }
 
@@ -115,8 +138,7 @@ function translate() {
       String(button.dataset.lang === language),
     );
   });
-  byId("prev").setAttribute("aria-label", text.prev);
-  byId("next").setAttribute("aria-label", text.next);
+  document.querySelector(".slide-dots").setAttribute("aria-label", language === "fr" ? "Bannières" : "Banners");
   renderSlide();
 }
 
@@ -147,15 +169,18 @@ document.querySelectorAll("[data-lang]").forEach((button) => {
   });
 });
 
-for (const [id, direction] of [
-  ["prev", -1],
-  ["next", 1],
-]) {
-  byId(id).addEventListener("click", () => {
-    slide = (slide + direction + slides().length) % slides().length;
+function restartSlides() {
+  clearInterval(slideTimer);
+  if (slides().length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  slideTimer = setInterval(() => {
+    const banner = document.querySelector(".banner");
+    if (document.hidden || banner.matches(":hover, :focus-within")) return;
+    slide = (slide + 1) % slides().length;
     renderSlide();
-  });
+  }, 5000);
 }
+
+if (brand.channel) document.querySelector(".channel").href = brand.channel;
 
 let posts = [];
 let pagesShown = 1;
@@ -330,4 +355,5 @@ async function loadFeed() {
 }
 
 translate();
+restartSlides();
 loadFeed();
