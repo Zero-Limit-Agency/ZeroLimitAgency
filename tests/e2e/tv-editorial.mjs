@@ -79,7 +79,7 @@ const preload = `
 const originalFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = (input, options) => {
   const url = new URL(input instanceof Request ? input.url : input);
-  if (url.origin === "https://publish.twitter.com" && url.pathname === "/oembed") {
+  if (url.origin === "https://publish.x.com" && url.pathname === "/oembed") {
     if (url.searchParams.get("url") !== ${JSON.stringify(tweetUrl)}) return Promise.resolve(new Response(null, { status: 429 }));
     return Promise.resolve(Response.json({
       type: "rich", author_name: "Zero Limit TV", author_url: "https://twitter.com/Z0LimitTV",
@@ -183,7 +183,7 @@ try {
   assert.equal((await call(agency, "/api/admin/tv", { method: "POST", cookie, payload: { url: tweetUrl }, origin: tv })).status, 403);
   assert.equal(posts.size, 0);
 
-  for (const url of [tweetUrl, tweetUrl + "?s=20"]) {
+  for (const url of [tweetUrl, tweetUrl + "/photo/1?s=20"]) {
     const response = await call(agency, "/api/admin/tv", { method: "POST", cookie, payload: { url } });
     assert.equal(response.status, 200, await response.text());
   }
