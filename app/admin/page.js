@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { GlobalMarketEditor } from "@/components/admin/global-market-editor";
 import { MaintenanceModeEditor } from "@/components/admin/maintenance-mode-editor";
+import { TvEditor } from "@/components/admin/tv-editor";
 import { SiteContentEditor } from "@/components/admin/site-content-editor";
 import { SupportChannelsEditor } from "@/components/admin/support-channels-editor";
 import { YoutubeTrainingSettingsEditor } from "@/components/admin/youtube-training-settings-editor";
@@ -249,6 +250,7 @@ export default async function AdminPage({ searchParams }) {
 
         <div className="admin-sections">
           <MaintenanceModeEditor initialSettings={maintenanceSettings} />
+          <TvEditor />
           <YoutubeTrainingSettingsEditor initialSettings={youtubeTrainingSettings} />
           <SupportChannelsEditor initialSettings={globalSiteSettings?.support} />
           <SiteContentEditor initialSettings={globalSiteSettings} />

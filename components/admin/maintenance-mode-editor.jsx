@@ -55,7 +55,7 @@ export function MaintenanceModeEditor({ initialSettings = DEFAULT_MAINTENANCE_SE
       <div className="admin-panel-heading">
         <div>
           <p className="eyebrow">Maintenance</p>
-          <h2>Mode maintenance</h2>
+          <h2>Maintenance Zero Limit Agency</h2>
           <p className="admin-inline-note">
             Le site public affiche un écran de maintenance, mais l'administration continue de fonctionner.
           </p>

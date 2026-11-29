@@ -56,7 +56,8 @@ test("maintenance is page-local and does not intercept the required identity com
   }
   const middleware = readFileSync("middleware.js", "utf8");
   assert.doesNotMatch(middleware, /maintenance/i);
-  assert.match(middleware, /matcher: \["\/api\/:path\*"\]/);
+  assert.match(middleware, /matcher: \[\s*"\/api\/:path\*",\s*"\/tv-release",/);
+  assert.match(middleware, /source: "\/:path\*", has: \[\{ type: "host", value: "tv\\\\\.zerolimit\\\\\.agency"/);
 });
 
 test("confirmation and reset use the trusted URL resolver and required session endpoints", () => {

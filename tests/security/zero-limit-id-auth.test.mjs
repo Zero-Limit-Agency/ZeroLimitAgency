@@ -76,6 +76,16 @@ test("CSRF origins come from deployment configuration, never the request Host", 
   ), true);
 });
 
+test("Agency's public domain and exact branch alias work without a configured app URL", () => {
+  const production = { NODE_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "z0agency.vercel.app" };
+  assert.equal(hasTrustedMutationOrigin({ origin: "https://zerolimit.agency", host: "zerolimit.agency" }, production), true);
+  assert.equal(hasTrustedMutationOrigin({ origin: "https://tv.zerolimit.agency", host: "zerolimit.agency" }, production), false);
+  assert.equal(hasTrustedMutationOrigin({ origin: "https://z0agency.vercel.app", host: "zerolimit.agency" }, production), false);
+  assert.equal(hasTrustedMutationOrigin({ origin: "https://foreign.example", host: "foreign.example" }, production), false);
+  const branch = "z0agency-git-test-zerolimitagencys-projects.vercel.app";
+  assert.equal(hasTrustedMutationOrigin({ origin: `https://${branch}`, host: branch }, { ...production, VERCEL_BRANCH_URL: branch }), true);
+});
+
 test("public application intake cannot create or confirm an Auth identity", () => {
   const contact = fs.readFileSync("app/api/contact/route.js", "utf8");
   const activation = fs.readFileSync("lib/auth/client-activation.js", "utf8");

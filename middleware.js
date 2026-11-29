@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { hasTrustedMutationOrigin } from "@/lib/security/csrf-origin";
+import { isTvHost } from "@/lib/tv-host";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function isSameOrigin(request) {
   return hasTrustedMutationOrigin({
     origin: request.headers.get("origin"),
-    referer: request.headers.get("referer")
+    referer: request.headers.get("referer"),
+    host: request.headers.get("host")
   });
 }
 
@@ -21,6 +23,16 @@ function requiresBrowserOriginCheck(request) {
 
 export function middleware(request) {
   const path = request.nextUrl.pathname;
+
+  if (path === "/tv-release") return new NextResponse(null, { status: 404 });
+
+  if (isTvHost(request)) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    }
+    if (path === "/" || path === "/api/public/tv" || path.startsWith("/tv-site/")) return NextResponse.next();
+    return new NextResponse(null, { status: 404 });
+  }
 
   if (requiresBrowserOriginCheck(request) && !isSameOrigin(request)) {
     return NextResponse.json(
@@ -42,5 +54,9 @@ export function middleware(request) {
 }
 
 export const config = {
-  matcher: ["/api/:path*"]
+  matcher: [
+    "/api/:path*",
+    "/tv-release",
+    { source: "/:path*", has: [{ type: "host", value: "tv\\.zerolimit\\.agency" }] }
+  ]
 };

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090d16" />
+    <meta
+      name="description"
+      content="Le fil Fortnite de Zero Limit TV. Retrouvez les publications du média et rejoignez sa communauté sur X."
+    />
+    <title>Le fil · Zero Limit TV</title>
+    <link rel="canonical" href="https://tv.zerolimit.agency/" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="64x64"
+      href="/tv-site/brand/favicon.png"
+    />
+    <link rel="stylesheet" href="/tv-site/site.css" />
+    <script type="module" src="/tv-site/site.js"></script>
+  </head>
+  <body>
+    <header class="wrap mast">
+      <a class="brand" href="/" aria-label="Zero Limit TV"
+        ><span>ZERO LIMIT <b>TV</b></span></a
+      >
+      <nav><a href="#fil" class="active" data-i="feed">Le fil</a></nav>
+      <div class="languages" role="group" aria-label="Langue / Language">
+        <button lang="fr" data-lang="fr" aria-pressed="true">FR</button
+        ><button lang="en" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="channel" href="https://x.com/Z0LimitTV"
+        ><img src="/tv-site/icons/x.svg" alt="" /><span data-i="join"
+          >Rejoindre notre canal X</span
+        ></a
+      >
+    </header>
+    <main class="wrap">
+      <section class="banner" aria-labelledby="headline">
+        <div class="lead">
+          <p class="kicker">
+            <i></i><span data-i="feature">À la une</span> / ZERO LIMIT TV
+          </p>
+          <h1 id="headline">
+            <span data-i="title">Fortnite au centre.</span><br /><em
+              data-i="subtitle"
+              >La communauté autour.</em
+            >
+          </h1>
+          <p class="deck" data-i="deck">
+            Actualités, temps forts et échanges. Retrouvez l’essentiel avec Zero
+            Limit TV.
+          </p>
+        </div>
+        <div class="topics">
+          <a href="#fil"
+            ><span data-i="news">Actualités</span>
+            <img src="/tv-site/icons/arrow.svg" alt=""
+          /></a>
+          <a href="#fil" id="highlights"
+            ><span data-i="highlights">Temps forts</span>
+            <img src="/tv-site/icons/arrow.svg" alt=""
+          /></a>
+          <a href="https://x.com/Z0LimitTV"
+            ><span data-i="community">Communauté</span>
+            <img src="/tv-site/icons/arrow.svg" alt=""
+          /></a>
+        </div>
+        <div class="slide-controls" hidden>
+          <button id="prev" aria-label="Précédent">←</button
+          ><output id="slide-position"></output
+          ><button id="next" aria-label="Suivant">→</button>
+        </div>
+      </section>
+      <section id="fil" aria-labelledby="feed-title">
+        <div class="timeline-heading">
+          <h2 id="feed-title" data-i="feed">Le fil</h2>
+          <a href="https://x.com/Z0LimitTV" data-i="visit"
+            >Voir @Z0LimitTV sur X</a
+          >
+        </div>
+        <p id="feed-status" role="status" data-i="loadingFeed">
+          Chargement du fil…
+        </p>
+        <div class="publication-grid" id="tv-feed"></div>
+        <button
+          id="more-publications"
+          class="more-publications"
+          type="button"
+          data-i="morePosts"
+          hidden
+        >
+          Voir plus de publications
+        </button>
+      </section>
+    </main>
+    <footer class="wrap">
+      <div>
+        <a class="brand" href="/"
+          ><span>ZERO LIMIT <b>TV</b></span></a
+        >
+        <p data-i="slogan">Fortnite, sans limite.</p>
+      </div>
+      <div class="socials">
+        <a href="https://x.com/Z0LimitTV" aria-label="X"
+          ><img src="/tv-site/icons/x-footer.svg" alt=""
+        /></a>
+      </div>
+    </footer>
+  </body>
+</html>
