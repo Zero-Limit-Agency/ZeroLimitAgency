@@ -84,6 +84,11 @@ compatible existant si disponible. Ne pas lancer Production sans qualification.
 
 Dans Vercel, scope **Production**, variables serveur uniquement :
 
+Pour Upstash for Redis installé depuis le Marketplace Vercel, connecter la
+ressource à `z0agency` en **Production** avec le préfixe par défaut. Le code lit
+`KV_REST_API_URL` et `KV_REST_API_TOKEN` injectés par l’intégration. Pour un
+autre fournisseur REST ou une connexion manuelle, utiliser la paire suivante.
+
 - `RATE_LIMIT_REDIS_URL` : URL **HTTPS** de l'API REST Redis (pas `redis://`, pas
   une URL TCP). Le POST JSON doit accepter la commande `EVAL` et renvoyer
   `{"result":[compteur,ttl_ms]}` avec deux nombres entiers.
@@ -94,6 +99,11 @@ Dans Vercel, scope **Production**, variables serveur uniquement :
 - `RATE_LIMIT_KEY_PREFIX=zla:rate-limit` : facultatif. Choisir un préfixe unique
   par application si le Redis est partagé. L'environnement est automatiquement
   ajouté au préfixe, donc Preview ne consomme jamais le quota Production.
+
+Les variables manuelles priment si l’une des deux est définie. Renseigner les
+deux ensemble. Redéployer après avoir connecté la ressource ou ajouté les
+variables. Le contrôle `npm run verify:tv` envoie un formulaire vide à
+`/api/id/login` et attend un HTTP 400, après le contrôle d’origine et Redis.
 
 Preview : ne pas recopier les secrets Production. Aucun Redis n'est requis.
 Si l'on qualifie Redis en Preview, utiliser des credentials dédiés ; le suffixe

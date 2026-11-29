@@ -37,24 +37,25 @@ export async function verifySites({ agency, tv, local, agencyMaintenance, tvMain
       console.error(`KO  ${title} — ${error.message}`);
     }
   }
-  function get(site, path) {
+  function requestSite(site, path, { method = "GET", headers = {}, body } = {}) {
     const domain = new URL(site);
-    if (local) return requestLocal(local, path, { headers: { Host: domain.host } });
+    if (local) return requestLocal(local, path, { method, headers: { ...headers, Host: domain.host }, body });
     return fetch(new URL(path, domain), {
+      method, headers, body,
       redirect: "manual",
       signal: AbortSignal.timeout(8000)
     });
   }
   await Promise.all([
     verify("Accueil Agency et état de maintenance attendu", async () => {
-      const response = await get(agency, "/");
+      const response = await requestSite(agency, "/");
       assert.equal(response.status, 200);
       const html = await response.text();
       assert.doesNotMatch(html, /id="tv-feed"/);
       assert.equal(html.includes('class="maintenance-shell"'), agencyMaintenance);
     }),
     verify("Accueil TV et état de maintenance attendu", async () => {
-      const response = await get(tv, "/");
+      const response = await requestSite(tv, "/");
       assert.equal(response.status, tvMaintenance ? 503 : 200);
       assert.equal(response.headers.get("x-zero-limit-tv-maintenance"), tvMaintenance ? "on" : "off");
       const html = await response.text();
@@ -67,7 +68,7 @@ export async function verifySites({ agency, tv, local, agencyMaintenance, tvMain
       }
     }),
     verify("Fil TV public et absence de données internes", async () => {
-      const response = await get(tv, "/api/public/tv");
+      const response = await requestSite(tv, "/api/public/tv");
       assert.equal(response.status, tvMaintenance ? 503 : 200);
       const payload = await response.json();
       assert.equal(payload.maintenance, tvMaintenance);
@@ -82,15 +83,24 @@ export async function verifySites({ agency, tv, local, agencyMaintenance, tvMain
       }
     }),
     verify("Administration isolée du domaine TV", async () => {
-      for (const path of ["/admin", "/api/admin/tv", "/tv-release"]) assert.equal((await get(tv, path)).status, 404, path);
-      assert.equal((await get(agency, "/api/public/tv")).status, 404);
-      assert.equal((await get(agency, "/tv-release")).status, 404);
-      assert.equal((await get(agency, "/api/admin/tv")).status, 403);
-      assert.equal((await get(agency, "/connexion")).status, 200);
+      for (const path of ["/admin", "/api/admin/tv", "/tv-release"]) assert.equal((await requestSite(tv, path)).status, 404, path);
+      assert.equal((await requestSite(agency, "/api/public/tv")).status, 404);
+      assert.equal((await requestSite(agency, "/tv-release")).status, 404);
+      assert.equal((await requestSite(agency, "/api/admin/tv")).status, 403);
+      assert.equal((await requestSite(agency, "/connexion")).status, 200);
+    }),
+    verify("Le formulaire de connexion atteint la validation des identifiants", async () => {
+      const response = await requestSite(agency, "/api/id/login", {
+        method: "POST",
+        headers: { Origin: agency, "Content-Type": "application/json" },
+        body: "{}"
+      });
+      assert.equal(response.status, 400, `POST /api/id/login renvoie HTTP ${response.status} au lieu de 400`);
+      assert.equal((await response.json()).error, "Email et mot de passe requis.");
     }),
     verify("Logo et favicon TV", async () => {
       for (const [name, mime] of [["logo.webp", "image/webp"], ["favicon.png", "image/png"]]) {
-        const response = await get(tv, `/tv-site/brand/${name}`);
+        const response = await requestSite(tv, `/tv-site/brand/${name}`);
         assert.equal(response.status, 200);
         assert.equal(response.headers.get("content-type"), mime);
       }

@@ -14,6 +14,7 @@ const tweetUrl = `https://x.com/Z0LimitTV/status/${tweetId}`;
 const settings = new Map();
 const posts = new Map();
 const audit = [];
+let authCalls = 0;
 const adminUser = { id: "00000000-0000-4000-8000-000000000001", email: "agency-admin@example.test" };
 const clientUser = { id: "00000000-0000-4000-8000-000000000002", email: "agency-client@example.test" };
 
@@ -25,7 +26,10 @@ const database = createServer(async (req, res) => {
   for await (const chunk of req) body += chunk;
   const data = body ? JSON.parse(body) : null;
   const path = url.pathname;
-  if (path === "/auth/v1/token") return send({ user: adminUser, access_token: "tv-fixture-admin", refresh_token: "tv-fixture-refresh" });
+  if (path === "/auth/v1/token") {
+    authCalls += 1;
+    return send({ user: adminUser, access_token: "tv-fixture-admin", refresh_token: "tv-fixture-refresh" });
+  }
   if (path === "/auth/v1/user") {
     if (req.headers.authorization === "Bearer tv-fixture-admin") return send(adminUser);
     if (req.headers.authorization === "Bearer tv-fixture-client") return send(clientUser);
@@ -62,11 +66,19 @@ const database = createServer(async (req, res) => {
 database.listen(0, "127.0.0.1");
 await once(database, "listening");
 
-// Intercept only oEmbed in the local Next process. Calls to the local REST fixture still use HTTP.
+// Intercept the remote providers in the local Next process. The Supabase fixture uses local HTTP.
 const preload = `
 const originalFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = (input, options) => {
   const url = new URL(input instanceof Request ? input.url : input);
+  if (url.origin === "https://tv-redis.example.test") {
+    const [command, , , key, ttl] = JSON.parse(options.body);
+    if (command !== "EVAL" || !key.startsWith("zla:rate-limit:production:") ||
+        options.headers.Authorization !== "Bearer tv-redis-fixture") {
+      return Promise.resolve(new Response(null, { status: 403 }));
+    }
+    return Promise.resolve(Response.json({ result: [1, Number(ttl)] }));
+  }
   if (url.origin === "https://publish.twitter.com" && url.pathname === "/oembed") {
     if (url.searchParams.get("url") !== ${JSON.stringify(tweetUrl)}) return Promise.resolve(new Response(null, { status: 429 }));
     return Promise.resolve(Response.json({
@@ -82,10 +94,11 @@ const server = spawn(process.execPath, [
   "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)
 ], {
   env: {
-    ...process.env, VERCEL_ENV: "development", NEXT_PUBLIC_APP_URL: "",
+    ...process.env, VERCEL_ENV: "production", NEXT_PUBLIC_APP_URL: "", RATE_LIMIT_KEY_PREFIX: "zla:rate-limit",
     NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${database.address().port}`,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: "tv-local-anon", SUPABASE_SERVICE_ROLE_KEY: "tv-local-service",
     RATE_LIMIT_REDIS_URL: "", RATE_LIMIT_REDIS_TOKEN: "",
+    KV_REST_API_URL: "https://tv-redis.example.test", KV_REST_API_TOKEN: "tv-redis-fixture",
   },
   stdio: ["ignore", "inherit", "inherit"]
 });
@@ -145,17 +158,23 @@ try {
     }
   }
   const loginPayload = { email: adminUser.email, password: "local-test-only" };
-  const remoteOrigin = await call(agency, "/api/auth/login", {
+  const remoteOrigin = await call(agency, "/api/id/login", {
     method: "POST", payload: loginPayload, origin: "https://example.test",
   });
   assert.equal(remoteOrigin.status, 403);
   assert.match(await remoteOrigin.text(), /Origine de requête non autorisée/);
-  const login = await call(agency, "/api/auth/login", { method: "POST", payload: loginPayload });
+  const emptyLogin = await call(agency, "/api/id/login", { method: "POST", payload: {} });
+  assert.equal(emptyLogin.status, 400, await emptyLogin.text());
+  assert.equal(authCalls, 0, "CSRF and empty credentials must be rejected before Supabase Auth");
+  const login = await call(agency, "/api/id/login", { method: "POST", payload: loginPayload });
   const loggedIn = await login.json();
   assert.equal(login.status, 200, JSON.stringify(loggedIn));
   assert.equal(loggedIn.redirectTo, "/admin");
   const cookie = login.headers.getSetCookie().map((setCookie) => setCookie.split(";")[0]).join("; ");
   assert.match(cookie, /zla_client_access_token=tv-fixture-admin/);
+  const reconnect = await call(agency, "/connexion", { cookie });
+  assert.equal(reconnect.status, 307);
+  assert.equal(new URL(reconnect.headers.get("location"), agency).pathname, "/admin");
   assert.equal((await call(agency, "/api/admin/tv", { cookie: "zla_client_access_token=tv-fixture-client" })).status, 403);
   assert.equal((await call(agency, "/api/admin/tv", { method: "POST", payload: { url: tweetUrl } })).status, 403);
   assert.equal((await call(agency, "/api/admin/tv", { method: "POST", cookie, payload: { url: tweetUrl }, origin: tv })).status, 403);

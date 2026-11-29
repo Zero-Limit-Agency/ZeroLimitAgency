@@ -4,7 +4,7 @@ import test, { beforeEach, afterEach } from "node:test";
 const originalEnv = { ...process.env };
 const originalFetch = globalThis.fetch;
 beforeEach(() => {
-  for (const key of Object.keys(process.env)) if (/^(RATE_LIMIT_|VERCEL|TRUST_PROXY_IP_HEADERS|NODE_ENV)/.test(key)) delete process.env[key];
+  for (const key of Object.keys(process.env)) if (/^(RATE_LIMIT_|KV_REST_API_|VERCEL|TRUST_PROXY_IP_HEADERS|NODE_ENV)/.test(key)) delete process.env[key];
   process.env.NODE_ENV = "test";
   resetRateLimitForTests();
 });
@@ -66,6 +66,25 @@ function redisConfig() {
 function mockRedis(result, status = 200) {
   globalThis.fetch = async () => new Response(JSON.stringify({ result }), { status });
 }
+
+test("production uses the credential pair injected by the Vercel Redis integration", async () => {
+  process.env.VERCEL_ENV = "production";
+  process.env.KV_REST_API_URL = "https://integration.example.test";
+  process.env.KV_REST_API_TOKEN = "integration-fixture";
+  let calls = 0;
+  globalThis.fetch = async (url, request) => {
+    calls += 1;
+    assert.equal(url, "https://integration.example.test");
+    assert.equal(request.headers.Authorization, "Bearer integration-fixture");
+    return Response.json({ result: [1, 60_000] });
+  };
+  assert.equal(await checkRateLimit(buildRequest(), options), null);
+  assert.equal(calls, 1);
+
+  process.env.RATE_LIMIT_REDIS_URL = "https://override.example.test";
+  assert.equal((await checkRateLimit(buildRequest(), options)).status, 503);
+  assert.equal(calls, 1, "incomplete explicit credentials cannot use the integration token");
+});
 
 for (const env of ["development", "preview"]) {
   for (const provider of ["", "local", "redis"]) {
