@@ -1,6 +1,6 @@
 # Administrer Zero Limit TV
 
-Dans **Administration → Zero Limit TV**, coller l’URL publique d’une publication de `@Z0LimitTV`. X confirme l’auteur et fournit l’extrait via oEmbed. Enregistrer le même lien actualise l’entrée. Le bouton **Retirer** enlève la publication du site TV.
+Dans **Administration → Zero Limit TV**, coller l’URL publique d’une publication de `@Z0LimitTV`. X confirme l’auteur et fournit l’extrait via `https://publish.x.com/oembed`. Enregistrer le même lien actualise l’entrée. Le bouton **Retirer** enlève la publication du site TV.
 
 Le fil public charge d’abord les cartes depuis Agency. Les visiteurs peuvent ouvrir le média avec **Afficher la publication ici** ou suivre le lien vers X. Si le widget individuel est indisponible, le lien reste accessible. L’extrait de secours cesse d’être exposé après 24 heures sans revérification.
 

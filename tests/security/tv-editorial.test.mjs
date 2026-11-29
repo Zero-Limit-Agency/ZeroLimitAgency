@@ -15,7 +15,8 @@ const validEmbed = {
 
 test("l’ajout TV accepte les liens X du compte et normalise l’identifiant", () => {
   for (const url of [
-    postUrl, `https://twitter.com/z0limittv/status/${postId}?s=20`, `https://x.com/i/web/status/${postId}`
+    postUrl, `https://twitter.com/z0limittv/status/${postId}?s=20`, `https://x.com/i/web/status/${postId}`,
+    postUrl + "/photo/1", postUrl + "/video/1"
   ]) assert.deepEqual(parseTvPostLink(url), { id: postId, url: postUrl });
   for (const url of [
     `https://evil.example/Z0LimitTV/status/${postId}`, `https://x.com/other/status/${postId}`,
@@ -26,7 +27,7 @@ test("l’ajout TV accepte les liens X du compte et normalise l’identifiant", 
 
 test("l’ajout utilise oEmbed à l’adresse officielle et garde le texte brut", async () => {
   const result = await loadTvEmbed(parseTvPostLink(postUrl), async (url, options) => {
-    assert.equal(url.origin, "https://publish.twitter.com");
+    assert.equal(url.origin, "https://publish.x.com");
     assert.equal(url.pathname, "/oembed");
     assert.equal(url.searchParams.get("url"), postUrl);
     assert.equal(options.redirect, "error");
@@ -36,6 +37,17 @@ test("l’ajout utilise oEmbed à l’adresse officielle et garde le texte brut"
   assert.equal(result.excerpt, "Une vraie forme & deux lignes\nDeuxième <b>");
   assert.equal(result.author_name, "Zero Limit TV");
   assert.ok(Date.parse(result.published_at));
+});
+
+test("une publication X vérifiée sans texte reste intégrable", async () => {
+  const result = await loadTvEmbed(parseTvPostLink(postUrl), () => Response.json({
+    ...validEmbed,
+    author_url: "https://x.com/Z0LimitTV",
+    url: postUrl,
+    html: `<blockquote class="twitter-tweet"><a href="${postUrl}">Voir sur X</a></blockquote>`,
+  }));
+  assert.equal(result.tweet_id, postId);
+  assert.equal(result.excerpt, "");
 });
 
 test("un post d’un autre compte ou une limitation X ne devient pas une publication TV", async () => {
