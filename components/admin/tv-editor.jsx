@@ -81,7 +81,7 @@ export function TvEditor() {
             <label className="auth-field admin-field-full">
               <span>Lien de la publication X</span>
               <input type="url" required value={url} maxLength={500} placeholder="https://x.com/Z0LimitTV/status/…"
-                onChange={(event) => setUrl(event.target.value)} />
+                onChange={(event) => setUrl(event.target.value.split("?")[0].split("#")[0])} />
             </label>
             <button type="submit" className="button button-primary" disabled={busy}>Ajouter au fil</button>
           </form>

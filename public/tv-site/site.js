@@ -200,7 +200,10 @@ function loadWidgets() {
 function postText(value) {
   const excerpt = document.createElement("p");
   excerpt.className = "publication-text";
-  for (const [index, part] of value.split(flags).entries()) {
+  const clean = value.replace(/(?:https?:\/\/)?pic\.twitter\.com\/[a-zA-Z0-9]+/gi, "")
+    .replace(/https:\/\/(?:www\.)?(?:x|twitter)\.com\/[a-zA-Z0-9_]+\/status\/\d+\/(?:photo|video)\/\d+(?:\?[^\s]*)?/gi, "")
+    .replace(/[ \t]+\n/g, "\n").trim();
+  for (const [index, part] of clean.split(flags).entries()) {
     if (index % 2 === 0) {
       excerpt.append(part);
     } else {
@@ -242,12 +245,16 @@ function postCard(post) {
   card.className = "publication";
   const author = document.createElement("h3");
   author.textContent = post.author;
+  const heading = document.createElement("div");
+  heading.className = "publication-author";
+  if (brand.logo) heading.append(image(brand.logo));
+  heading.append(author);
   const date = document.createElement("time");
   date.dateTime = post.publishedAt;
   date.textContent = new Intl.DateTimeFormat(language, {
     dateStyle: "medium",
   }).format(new Date(post.publishedAt));
-  card.append(author, date);
+  card.append(heading, date);
   if (post.text) card.append(postText(post.text));
   const url = "https://x.com/Z0LimitTV/status/" + post.id;
   if (post.mediaPreview) card.append(mediaLink(post.mediaPreview, url, text));
@@ -260,6 +267,12 @@ function postCard(post) {
   const link = document.createElement("a");
   link.href = url;
   link.textContent = text.openPost;
+  card.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.target.closest("a, button, details, input, select, textarea") ||
+        window.getSelection()?.toString()) return;
+    link.click();
+  });
   const details = document.createElement("details");
   const summary = document.createElement("summary");
   summary.textContent = text.embedPost;

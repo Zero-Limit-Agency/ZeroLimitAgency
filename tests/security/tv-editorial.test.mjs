@@ -58,6 +58,14 @@ test("le texte X conserve les drapeaux et les lignes vides entre les paragraphes
   assert.equal(record.excerpt, "🇫🇷 Titre\n\nSuite\n\nFin");
 });
 
+test("les liens média sont retirés du texte et les liens éditoriaux conservés", () => {
+  const record = normalizeTvEmbed(parseTvPostLink(postUrl), {
+    ...validEmbed,
+    html: '<blockquote><p>🇫🇷 Annonce<br>Source <a href="https://t.co/source">example.com/article</a><br><a href="https://t.co/photo">pic.twitter.com/AbCd12</a></p></blockquote>',
+  });
+  assert.equal(record.excerpt, "🇫🇷 Annonce\nSource example.com/article");
+});
+
 test("les vignettes et les J’aime proviennent uniquement de la réponse officielle autorisée", async () => {
   const post = parseTvPostLink(postUrl);
   assert.deepEqual(await loadTvPostMetadata(post, "", () => assert.fail("X API désactivée")), {});

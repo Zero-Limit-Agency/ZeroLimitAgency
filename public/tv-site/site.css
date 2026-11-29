@@ -316,11 +316,25 @@ h2 {
   gap: 18px;
 }
 .publication {
+  cursor: pointer;
   overflow-wrap: anywhere;
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: linear-gradient(150deg, #ffffff07, transparent 65%), var(--card);
+}
+.publication-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.publication-author img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
 }
 .publication h3 {
   font-family: Syne, sans-serif;
