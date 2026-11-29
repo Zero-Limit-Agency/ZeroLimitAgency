@@ -39,6 +39,6 @@ npm run verify:tv
 
 Le parcours de bout en bout démarre le build Next avec un double local de Supabase et de X. Il vérifie la connexion, les permissions, l’ajout, la déduplication, le retrait, les quatre combinaisons de maintenance et l’accès admin.
 
-Le dernier outil interroge les deux domaines publics en lecture seule. Ajouter `-- --agency-maintenance`, `-- --tv-maintenance` ou les deux selon l’état attendu. Avec `--tweet ID`, il vérifie aussi la présence d’une publication. En développement, passer `--local http://127.0.0.1:3000` pour tester les deux hôtes sur un serveur local.
+Le dernier outil vérifie les deux domaines et soumet un formulaire de connexion vide. La soumission doit atteindre HTTP 400 après le contrôle d’origine et le compteur partagé, avant l’appel à Supabase Auth. Ajouter `-- --agency-maintenance`, `-- --tv-maintenance` ou les deux selon l’état attendu. Avec `--tweet ID`, l’outil vérifie aussi la présence d’une publication. En développement, passer `--local http://127.0.0.1:3000` pour tester les deux hôtes sur un serveur local. [Configuration du compteur](security/18-rate-limiting-launch.md)
 
 Après validation du déploiement et de la migration, ajouter une publication réelle depuis l’administration et vérifier sa carte et son média sur le domaine TV. La vérification locale utilise exclusivement des données de test.

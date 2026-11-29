@@ -4,7 +4,7 @@ import test, { beforeEach, afterEach } from "node:test";
 const originalEnv = { ...process.env };
 const originalFetch = globalThis.fetch;
 beforeEach(() => {
-  for (const key of Object.keys(process.env)) if (/^(RATE_LIMIT_|VERCEL|TRUST_PROXY_IP_HEADERS|NODE_ENV)/.test(key)) delete process.env[key];
+  for (const key of Object.keys(process.env)) if (/^(RATE_LIMIT_|KV_REST_API_|VERCEL|TRUST_PROXY_IP_HEADERS|NODE_ENV)/.test(key)) delete process.env[key];
   process.env.NODE_ENV = "test";
   resetRateLimitForTests();
 });
@@ -66,6 +66,54 @@ function redisConfig() {
 function mockRedis(result, status = 200) {
   globalThis.fetch = async () => new Response(JSON.stringify({ result }), { status });
 }
+
+test("production uses the credential pair injected by the Vercel Redis integration", async () => {
+  process.env.VERCEL_ENV = "production";
+  process.env.KV_REST_API_URL = "https://integration.example.test";
+  process.env.KV_REST_API_TOKEN = "integration-fixture";
+  let calls = 0;
+  globalThis.fetch = async (url, request) => {
+    calls += 1;
+    assert.equal(url, "https://integration.example.test");
+    assert.equal(request.headers.Authorization, "Bearer integration-fixture");
+    return Response.json({ result: [1, 60_000] });
+  };
+  assert.equal(await checkRateLimit(buildRequest(), options), null);
+  assert.equal(calls, 1);
+
+  process.env.RATE_LIMIT_REDIS_URL = "https://override.example.test";
+  assert.equal((await checkRateLimit(buildRequest(), options)).status, 503);
+  assert.equal(calls, 1, "incomplete explicit credentials cannot use the integration token");
+});
+
+test("production can enforce its shared quota using the server-only Supabase counter", async () => {
+  process.env.VERCEL_ENV = "production";
+  process.env.RATE_LIMIT_PROVIDER = "supabase";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase-limiter.example.test";
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "fixture-anon";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "fixture-service";
+  let calls = 0;
+  globalThis.fetch = async (url, request) => {
+    assert.equal(url, "https://supabase-limiter.example.test/rest/v1/rpc/agency_take_rate_limit");
+    assert.equal(request.headers.Authorization, "Bearer fixture-service");
+    assert.equal(request.headers.apikey, "fixture-service");
+    assert.equal(request.method, "POST");
+    assert.ok(request.signal instanceof AbortSignal);
+    const input = JSON.parse(request.body);
+    assert.match(input.p_key, /^zla:rate-limit:production:[a-f0-9]{48}$/);
+    assert.equal(input.p_window_ms, 60_000);
+    calls += 1;
+    return calls < 4 ? Response.json([calls, 59_000]) : Response.json({ message: "fixture-error" }, { status: 503 });
+  };
+
+  assert.equal(await checkRateLimit(buildRequest(), options), null);
+  assert.equal(await checkRateLimit(buildRequest(), options), null);
+  assert.equal((await checkRateLimit(buildRequest(), options)).status, 429);
+  const unavailable = await checkRateLimit(buildRequest(), options);
+  assert.equal(unavailable.status, 503);
+  assert.doesNotMatch(await unavailable.text(), /fixture-error|fixture-service/);
+  assert.equal(calls, 4);
+});
 
 for (const env of ["development", "preview"]) {
   for (const provider of ["", "local", "redis"]) {
