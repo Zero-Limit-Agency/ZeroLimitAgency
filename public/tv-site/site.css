@@ -1,7 +1,14 @@
 @font-face {
-  font-family: Inter;
-  src: url("/tv-site/brand/inter-latin.woff2") format("woff2");
+  font-family: Onest;
+  src: url("/tv-site/brand/onest-latin.woff2") format("woff2");
   font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Syne;
+  src: url("/tv-site/brand/syne-latin.woff2") format("woff2");
+  font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }
@@ -12,21 +19,22 @@
 }
 :root {
   color-scheme: dark;
-  --night: #090d16;
-  --card: #121927;
-  --line: #29364c;
-  --ice: #bddfff;
-  --muted: #aab7cb;
-  --blue: #2455ff;
-  color: #f5f7ff;
+  --night: #050508;
+  --card: #0d101a;
+  --line: #ffffff1f;
+  --ice: #55c9ff;
+  --muted: #adb7ca;
+  --blue: #004ce6;
+  color: #ffffff;
   background: var(--night);
-  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  font-family: Onest, "Helvetica Neue", Arial, sans-serif;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
+  background: radial-gradient(ellipse at 75% 0%, #004ce61a, transparent 45%);
 }
 a {
   color: inherit;
@@ -70,6 +78,7 @@ select:focus-visible {
   border-bottom: 1px solid var(--line);
 }
 .brand {
+  font-family: Syne, sans-serif;
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -95,7 +104,7 @@ select:focus-visible {
 }
 .active {
   align-content: center;
-  border-bottom: 3px solid #4b7eff;
+  border-bottom: 3px solid var(--ice);
   padding: 2px 0 0;
   font-size: 14px;
   font-weight: 700;
@@ -112,6 +121,8 @@ select:focus-visible {
 .languages {
   display: flex;
   padding: 3px;
+  background: #ffffff05;
+  backdrop-filter: blur(12px);
 }
 .languages button {
   background: transparent;
@@ -132,7 +143,7 @@ select:focus-visible {
   gap: 12px;
   align-items: center;
   padding: 0 20px;
-  border-radius: 6px;
+  border-radius: 12px;
   font-size: 13px;
   font-weight: 700;
 }
@@ -153,11 +164,11 @@ select:focus-visible {
   min-height: 320px;
   margin: 32px 0;
   padding: 32px 40px 42px;
-  border-radius: 12px;
-  border: 1px solid #3b66aa;
+  border-radius: 20px;
+  border: 1px solid #55c9ff40;
   background:
-    radial-gradient(ellipse at 70% 120%, #2073fa 0%, transparent 53%),
-    linear-gradient(112deg, #0c1934 10%, #14397c 49%, #164ee6 76%, #10275d);
+    radial-gradient(ellipse at 80% 120%, #55c9ff80 0%, transparent 58%),
+    linear-gradient(112deg, #050508 0%, #002363 40%, #004ce6 76%, #003ba8);
 }
 .banner:before,
 .banner:after {
@@ -166,6 +177,34 @@ select:focus-visible {
   inset: 0;
   pointer-events: none;
   z-index: -1;
+}
+.banner.banner-with-artwork,
+.banner.banner-with-artwork:has(.slide-controls) {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: var(--night);
+}
+.banner-with-artwork::before,
+.banner-with-artwork::after {
+  display: none;
+}
+.banner-artwork,
+.banner-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3.9;
+  object-fit: contain;
+}
+.banner-with-artwork .slide-controls {
+  position: static;
+  padding: 8px 16px;
+  background: #0d101a;
+}
+.slide-controls button {
+  min-width: 44px;
+  min-height: 44px;
 }
 .banner:before {
   background:
@@ -206,6 +245,7 @@ select:focus-visible {
   background: #9fdfff;
 }
 .lead h1 {
+  font-family: Syne, sans-serif;
   margin: 23px 0 16px;
   font-size: clamp(34px, 4vw, 58px);
   line-height: 1.03;
@@ -260,6 +300,7 @@ select:focus-visible {
   margin-bottom: 20px;
 }
 h2 {
+  font-family: Syne, sans-serif;
   font-size: 30px;
   letter-spacing: -1.3px;
   margin: 0;
@@ -276,13 +317,28 @@ h2 {
   gap: 18px;
 }
 .publication {
+  cursor: pointer;
   overflow-wrap: anywhere;
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
+  border-radius: 16px;
+  background: linear-gradient(150deg, #ffffff07, transparent 65%), var(--card);
+}
+.publication-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.publication-author img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
 }
 .publication h3 {
+  font-family: Syne, sans-serif;
   margin: 0;
 }
 .publication time {
@@ -388,6 +444,8 @@ footer {
   margin-top: 48px !important;
   padding: 26px 0;
   display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--line);
@@ -443,7 +501,8 @@ footer p {
   }
   .mast .brand {
     gap: 8px;
-    font-size: 18px;
+    font-size: clamp(13px, 3.7vw, 18px);
+    letter-spacing: -0.7px;
   }
   .mast .brand > img {
     width: 34px;

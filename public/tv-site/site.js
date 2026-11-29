@@ -67,12 +67,37 @@ try {
 } catch {}
 
 let slide = 0;
-const slides = () => [{ fr: copy.fr, en: copy.en }, ...brand.slides];
+const slides = () => brand.slides.length ? brand.slides : [{ fr: copy.fr, en: copy.en }];
 
 function renderSlide() {
-  const content = slides()[slide][language];
-  for (const key of ["title", "subtitle", "deck"])
-    document.querySelector(`[data-i="${key}"]`).textContent = content[key];
+  const current = slides()[slide];
+  const banner = document.querySelector(".banner");
+  banner.querySelector(".banner-artwork")?.remove();
+  const artwork = Boolean(current.image);
+  banner.classList.toggle("banner-with-artwork", artwork);
+  for (const selector of [".lead", ".topics"]) banner.querySelector(selector).hidden = artwork;
+  if (artwork) {
+    const visual = image(current.image, current[language]?.alt || current.fr?.alt || "Zero Limit TV");
+    visual.width = 2496;
+    visual.height = 640;
+    visual.className = "banner-artwork";
+    if (current.href) {
+      const link = document.createElement("a");
+      link.href = current.href;
+      link.className = "banner-artwork";
+      visual.className = "";
+      link.append(visual);
+      banner.prepend(link);
+    } else banner.prepend(visual);
+    banner.removeAttribute("aria-labelledby");
+    banner.setAttribute("aria-label", copy[language].feature);
+  } else {
+    banner.removeAttribute("aria-label");
+    banner.setAttribute("aria-labelledby", "headline");
+    const content = current[language];
+    for (const key of ["title", "subtitle", "deck"])
+      document.querySelector(`[data-i="${key}"]`).textContent = content[key];
+  }
   byId("slide-position").textContent = `${slide + 1} / ${slides().length}`;
   document.querySelector(".slide-controls").hidden = slides().length < 2;
 }
@@ -175,7 +200,10 @@ function loadWidgets() {
 function postText(value) {
   const excerpt = document.createElement("p");
   excerpt.className = "publication-text";
-  for (const [index, part] of value.split(flags).entries()) {
+  const clean = value.replace(/(?:https?:\/\/)?pic\.twitter\.com\/[a-zA-Z0-9]+/gi, "")
+    .replace(/https:\/\/(?:www\.)?(?:x|twitter)\.com\/[a-zA-Z0-9_]+\/status\/\d+\/(?:photo|video)\/\d+(?:\?[^\s]*)?/gi, "")
+    .replace(/[ \t]+\n/g, "\n").trim();
+  for (const [index, part] of clean.split(flags).entries()) {
     if (index % 2 === 0) {
       excerpt.append(part);
     } else {
@@ -217,12 +245,16 @@ function postCard(post) {
   card.className = "publication";
   const author = document.createElement("h3");
   author.textContent = post.author;
+  const heading = document.createElement("div");
+  heading.className = "publication-author";
+  if (brand.logo) heading.append(image(brand.logo));
+  heading.append(author);
   const date = document.createElement("time");
   date.dateTime = post.publishedAt;
   date.textContent = new Intl.DateTimeFormat(language, {
     dateStyle: "medium",
   }).format(new Date(post.publishedAt));
-  card.append(author, date);
+  card.append(heading, date);
   if (post.text) card.append(postText(post.text));
   const url = "https://x.com/Z0LimitTV/status/" + post.id;
   if (post.mediaPreview) card.append(mediaLink(post.mediaPreview, url, text));
@@ -235,6 +267,12 @@ function postCard(post) {
   const link = document.createElement("a");
   link.href = url;
   link.textContent = text.openPost;
+  card.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.target.closest("a, button, details, input, select, textarea") ||
+        window.getSelection()?.toString()) return;
+    link.click();
+  });
   const details = document.createElement("details");
   const summary = document.createElement("summary");
   summary.textContent = text.embedPost;
