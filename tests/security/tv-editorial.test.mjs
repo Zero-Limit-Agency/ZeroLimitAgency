@@ -48,7 +48,7 @@ test("un post d’un autre compte ou une limitation X ne devient pas une publica
 });
 
 test("les écritures TV restent réservées au serveur et la maintenance a sa propre clé", async () => {
-  const sql = await readFile("supabase/migrations/20261129141106_zero_limit_tv_editorial.sql", "utf8");
+  const sql = await readFile("supabase/migrations/20261129143850_zero_limit_tv_editorial.sql", "utf8");
   assert.match(sql, /enable row level security/);
   assert.match(sql, /revoke all .* from public, anon, authenticated/);
   const store = await readFile("lib/tv-store.js", "utf8");

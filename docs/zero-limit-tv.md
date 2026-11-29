@@ -25,7 +25,7 @@ node scripts/sync-tv-release.mjs ../ZeroLimitAI --check
 Appliquer la migration TV du dépôt Agency avant de publier ce commit. Elle crée uniquement `public.zero_limit_tv_posts` et réserve ses accès au rôle serveur. Les écritures de l’interface admin utilisent la configuration Supabase existante.
 
 ```sh
-psql "$AGENCY_DB_ADMIN_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261129141106_zero_limit_tv_editorial.sql
+psql "$AGENCY_DB_ADMIN_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261129143850_zero_limit_tv_editorial.sql
 ```
 
 ## Vérifier les sites
