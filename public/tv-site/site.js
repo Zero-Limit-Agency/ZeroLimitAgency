@@ -16,6 +16,9 @@ const copy = {
     emptyFeed: "Aucune publication pour le moment.",
     unavailableFeed: "Le fil est temporairement indisponible.",
     openPost: "Voir la publication sur X",
+    openPhoto: "Ouvrir la photo sur X",
+    openVideo: "Ouvrir la vidéo sur X",
+    likes: "J’aime",
     embedPost: "Afficher la publication ici",
     unavailablePost: "X ne permet pas d’afficher cette publication ici.",
     morePosts: "Voir plus de publications",
@@ -38,6 +41,9 @@ const copy = {
     emptyFeed: "No posts yet.",
     unavailableFeed: "The feed is temporarily unavailable.",
     openPost: "View the post on X",
+    openPhoto: "Open the photo on X",
+    openVideo: "Open the video on X",
+    likes: "Likes",
     embedPost: "Show the post here",
     unavailablePost: "X could not display this post here.",
     morePosts: "Load more posts",
@@ -127,9 +133,15 @@ for (const [id, direction] of [
 }
 
 let posts = [];
-let visibleCount = 6;
+let pagesShown = 1;
 let feedStatus = "loadingFeed";
 let widgetRequest;
+const grid = byId("tv-feed");
+const more = byId("more-publications");
+const phone = matchMedia("(max-width: 680px)");
+const tablet = matchMedia("(max-width: 1024px)");
+const pageSize = () => phone.matches ? 3 : tablet.matches ? 4 : 6;
+const flags = /([\u{1F1E6}-\u{1F1FF}]{2}|\u{1F3F4}[\u{E0061}-\u{E007A}]+\u{E007F})/gu;
 
 function loadWidgets() {
   widgetRequest ??= new Promise((resolve, reject) => {
@@ -160,6 +172,45 @@ function loadWidgets() {
   return widgetRequest;
 }
 
+function postText(value) {
+  const excerpt = document.createElement("p");
+  excerpt.className = "publication-text";
+  for (const [index, part] of value.split(flags).entries()) {
+    if (index % 2 === 0) {
+      excerpt.append(part);
+    } else {
+      const flag = document.createElement("span");
+      flag.className = "publication-flag";
+      flag.textContent = part;
+      excerpt.append(flag);
+    }
+  }
+  return excerpt;
+}
+
+function mediaLink(media, url, text) {
+  const link = document.createElement("a");
+  link.className = "publication-media";
+  link.href = url;
+  const video = media.kind === "video";
+  link.setAttribute("aria-label", video ? text.openVideo : text.openPhoto);
+  const preview = image(media.url, media.alt || "");
+  preview.loading = "lazy";
+  preview.decoding = "async";
+  if (media.width && media.height) {
+    preview.width = media.width;
+    preview.height = media.height;
+  }
+  link.append(preview);
+  if (video) {
+    const play = document.createElement("span");
+    play.className = "publication-play";
+    play.setAttribute("aria-hidden", "true");
+    link.append(play);
+  }
+  return link;
+}
+
 function postCard(post) {
   const text = copy[language];
   const card = document.createElement("article");
@@ -172,18 +223,23 @@ function postCard(post) {
     dateStyle: "medium",
   }).format(new Date(post.publishedAt));
   card.append(author, date);
-  if (post.text) {
-    const excerpt = document.createElement("p");
-    excerpt.textContent = post.text;
-    card.append(excerpt);
+  if (post.text) card.append(postText(post.text));
+  const url = "https://x.com/Z0LimitTV/status/" + post.id;
+  if (post.mediaPreview) card.append(mediaLink(post.mediaPreview, url, text));
+  if (Number.isSafeInteger(post.likeCount) && post.likeCount >= 0) {
+    const likes = document.createElement("p");
+    likes.className = "publication-likes";
+    likes.textContent = new Intl.NumberFormat(language).format(post.likeCount) + " " + text.likes;
+    card.append(likes);
   }
   const link = document.createElement("a");
-  link.href = `https://x.com/Z0LimitTV/status/${post.id}`;
+  link.href = url;
   link.textContent = text.openPost;
   const details = document.createElement("details");
   const summary = document.createElement("summary");
   summary.textContent = text.embedPost;
   const embed = document.createElement("div");
+  embed.className = "publication-embed";
   details.append(summary, embed);
   details.addEventListener("toggle", async () => {
     if (!details.open || details.dataset.requested) return;
@@ -191,6 +247,7 @@ function postCard(post) {
     try {
       const widgets = await loadWidgets();
       const result = await widgets.createTweet(post.id, embed, {
+        conversation: "none",
         theme: "dark",
         dnt: true,
         lang: language,
@@ -208,18 +265,18 @@ function renderFeed() {
   const status = byId("feed-status");
   status.textContent = feedStatus ? copy[language][feedStatus] : "";
   status.hidden = !feedStatus;
-  byId("tv-feed").replaceChildren(
-    ...posts.slice(0, visibleCount).map(postCard),
-  );
-  byId("more-publications").hidden = posts.length <= visibleCount;
+  const visibleCount = pageSize() * pagesShown;
+  grid.replaceChildren(...posts.slice(0, visibleCount).map(postCard));
+  more.hidden = posts.length <= visibleCount;
 }
 
-byId("more-publications").addEventListener("click", () => {
-  const newCount = visibleCount + 6;
-  byId("tv-feed").append(...posts.slice(visibleCount, newCount).map(postCard));
-  visibleCount = newCount;
-  byId("more-publications").hidden = posts.length <= visibleCount;
+more.addEventListener("click", () => {
+  const size = pageSize();
+  const previouslyShown = size * pagesShown++;
+  grid.append(...posts.slice(previouslyShown, previouslyShown + size).map(postCard));
+  more.hidden = posts.length <= previouslyShown + size;
 });
+for (const breakpoint of [phone, tablet]) breakpoint.addEventListener("change", renderFeed);
 
 async function loadFeed() {
   try {

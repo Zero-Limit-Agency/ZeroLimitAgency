@@ -2,7 +2,9 @@
 
 Dans **Administration → Zero Limit TV**, coller l’URL publique d’une publication de `@Z0LimitTV`. X confirme l’auteur et fournit l’extrait via `https://publish.x.com/oembed`. Enregistrer le même lien actualise l’entrée. Le bouton **Retirer** enlève la publication du site TV.
 
-Le fil public charge d’abord les cartes depuis Agency. Les visiteurs peuvent ouvrir le média avec **Afficher la publication ici** ou suivre le lien vers X. Si le widget individuel est indisponible, le lien reste accessible. L’extrait de secours cesse d’être exposé après 24 heures sans revérification.
+Le fil affiche les derniers ajouts en premier. Remettre à jour un lien déjà enregistré conserve sa place. Les cartes préservent les paragraphes et les drapeaux. **Voir plus** ajoute six cartes sur ordinateur, quatre sur tablette et trois sur téléphone. Les visiteurs peuvent utiliser **Afficher la publication ici** pour ouvrir l’embed officiel de X, ou suivre le lien vers X. L’extrait de secours cesse d’être exposé après 24 heures sans revérification.
+
+Les vignettes cliquables et le nombre de mentions J’aime viennent de l’API officielle X. oEmbed fournit l’intégration officielle, sans ces données séparées. Après validation des coûts du fournisseur, `X_TV_API_TOKEN` peut être défini côté serveur sur `z0agency`. Chaque ajout ou réimport demande alors les métadonnées une fois, sous réserve de l’accès X. Une vidéo utilise sa vignette et s’ouvre sur X. En l’absence de données valides, le lien et l’embed restent disponibles. Le cache de métadonnées cesse de les exposer après 24 heures sans revérification.
 
 ## Maintenance
 
@@ -27,6 +29,8 @@ Appliquer la migration TV du dépôt Agency avant de publier ce commit. Elle cr�
 ```sh
 psql "$AGENCY_DB_ADMIN_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261129143850_zero_limit_tv_editorial.sql
 ```
+
+Pour publier les aperçus sur une instance où le fil existe déjà, appliquer uniquement `20261129183200_zero_limit_tv_previews.sql`. Elle reprend la dernière date d’ajout connue (`verified_at`) pour les posts existants, puis conserve une date d’ajout indépendante des futures mises à jour.
 
 ## Vérifier les sites
 

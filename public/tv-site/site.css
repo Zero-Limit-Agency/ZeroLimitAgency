@@ -5,6 +5,11 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "Zero Limit Flags";
+  src: url("/tv-site/brand/flags.woff2") format("woff2");
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --night: #090d16;
@@ -266,7 +271,7 @@ h2 {
 }
 .publication-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   gap: 18px;
 }
@@ -284,9 +289,52 @@ h2 {
   color: var(--muted);
   font-size: 13px;
 }
-.publication p {
+.publication-text {
   line-height: 1.55;
   white-space: pre-wrap;
+}
+.publication-flag {
+  font-family: "Apple Color Emoji", "Zero Limit Flags", "Noto Color Emoji", sans-serif;
+}
+.publication .publication-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--night);
+}
+.publication-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: contain;
+}
+.publication-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #090d16d9;
+  color: white;
+}
+.publication-play::before {
+  content: "";
+  margin-left: 4px;
+  border: 9px solid transparent;
+  border-left: 13px solid currentColor;
+  border-right: 0;
+}
+.publication-likes {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .publication a,
 .publication summary {
@@ -304,8 +352,29 @@ h2 {
 .publication summary {
   cursor: pointer;
 }
-.publication iframe {
+.publication-embed {
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 16px;
+  clip-path: inset(0 round 16px);
+  background: #000;
+}
+.publication-embed:empty {
+  display: none;
+}
+.publication-embed .twitter-tweet-rendered {
+  margin: 0 !important;
   max-width: 100% !important;
+}
+.publication-embed iframe {
+  display: block;
+  max-width: 100% !important;
+  border-radius: inherit;
+}
+@media (max-width: 1024px) {
+  .publication-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .more-publications {
   display: block;
@@ -360,6 +429,9 @@ footer p {
   }
 }
 @media (max-width: 680px) {
+  .publication-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .wrap {
     width: calc(100% - 32px);
   }

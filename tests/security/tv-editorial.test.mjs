@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { loadTvEmbed, parseTvPostLink } from "../../lib/tv-post.js";
+import { loadTvEmbed, loadTvPostMetadata, normalizeTvEmbed, parseTvPostLink } from "../../lib/tv-post.js";
 import { isTvHost } from "../../lib/tv-host.js";
 
 const postId = "2000000000000000010";
@@ -48,6 +48,42 @@ test("une publication X vérifiée sans texte reste intégrable", async () => {
   }));
   assert.equal(result.tweet_id, postId);
   assert.equal(result.excerpt, "");
+});
+
+test("le texte X conserve les drapeaux et les lignes vides entre les paragraphes", () => {
+  const record = normalizeTvEmbed(parseTvPostLink(postUrl), {
+    ...validEmbed,
+    html: "<blockquote><p>🇫🇷 Titre<br><br />Suite</p><p>Fin</p></blockquote>",
+  });
+  assert.equal(record.excerpt, "🇫🇷 Titre\n\nSuite\n\nFin");
+});
+
+test("les vignettes et les J’aime proviennent uniquement de la réponse officielle autorisée", async () => {
+  const post = parseTvPostLink(postUrl);
+  assert.deepEqual(await loadTvPostMetadata(post, "", () => assert.fail("X API désactivée")), {});
+  const payload = {
+    data: { id: post.id, author_id: "1", attachments: { media_keys: ["media-1"] }, public_metrics: { like_count: 42 } },
+    includes: {
+      users: [{ id: "1", username: "Z0LimitTV" }],
+      media: [{ media_key: "media-1", type: "video", preview_image_url: "https://pbs.twimg.com/media/video.jpg", width: 1280, height: 720 }],
+    },
+  };
+  const metadata = await loadTvPostMetadata(post, "fixture-token", async (url, options) => {
+    assert.equal(url.origin + url.pathname, "https://api.x.com/2/tweets/" + post.id);
+    assert.equal(options.headers.Authorization, "Bearer fixture-token");
+    assert.equal(options.redirect, "error");
+    return Response.json(payload);
+  });
+  assert.equal(metadata.like_count, 42);
+  assert.deepEqual(metadata.media_preview, { kind: "video", url: "https://pbs.twimg.com/media/video.jpg", width: 1280, height: 720, alt: "" });
+  payload.includes.media[0].preview_image_url = "https://example.test/forged.jpg";
+  delete payload.data.public_metrics;
+  const empty = await loadTvPostMetadata(post, "fixture-token", () => Response.json(payload));
+  assert.equal(empty.media_preview, null);
+  assert.equal(empty.like_count, null);
+  payload.includes.users[0].username = "other";
+  assert.deepEqual(await loadTvPostMetadata(post, "fixture-token", () => Response.json(payload)), {});
+  assert.deepEqual(await loadTvPostMetadata(post, "fixture-token", () => new Response(null, { status: 429 })), {});
 });
 
 test("un post d’un autre compte ou une limitation X ne devient pas une publication TV", async () => {

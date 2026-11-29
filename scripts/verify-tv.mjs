@@ -76,7 +76,7 @@ export async function verifySites({ agency, tv, local, agencyMaintenance, tvMain
       else {
         assert.ok(Array.isArray(payload.posts));
         for (const post of payload.posts) {
-          assert.deepEqual(Object.keys(post).sort(), ["author", "id", "publishedAt", "text"]);
+          assert.deepEqual(Object.keys(post).sort(), ["author", "id", "likeCount", "mediaPreview", "publishedAt", "text"]);
           assert.match(post.id, /^[1-9][0-9]{0,19}$/);
         }
         if (tweetId) assert.ok(payload.posts.some((post) => post.id === tweetId), "publication attendue absente");
