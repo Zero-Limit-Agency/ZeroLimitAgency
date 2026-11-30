@@ -15,7 +15,7 @@ export function InvitationAcceptance({ token, labels }) {
       });
       if (!result.spaceId) throw new Error("Missing space ID");
       setState({ status: "success", message: labels.invitationAccepted });
-      router.push(`/espace/${result.spaceId}`); router.refresh();
+      router.push(`/espace/${result.spaceId}`);
     } catch (error) {
       setState({ status: "error", message: error.result?.error || labels.genericError });
     }

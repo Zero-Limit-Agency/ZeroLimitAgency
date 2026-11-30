@@ -18,7 +18,7 @@ export function IdentityAuthForm({ mode, redirectTo = "/espace?entree=1" }) {
     try {
       const result = await requestCoreJson(`/api/id/${mode === "signup" ? "signup" : "login"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: data.get("email"), password, acceptedTerms: data.get("terms") === "on", redirectTo }) });
       setState({ status: "success", message: result.message || "Connexion réussie." });
-      if (mode === "login" || result.hasSession) { router.replace(redirectTo !== "/espace?entree=1" ? redirectTo : result.redirectTo || redirectTo); router.refresh(); }
+      if (mode === "login" || result.hasSession) { router.replace(redirectTo !== "/espace?entree=1" ? redirectTo : result.redirectTo || redirectTo); }
     } catch (error) {
       setState({ status: "error", message: error.result?.error || "Traitement impossible. Réessayez dans quelques instants." });
     }

@@ -11,7 +11,8 @@ import { getWorkspaceSettings, WorkspaceSettingsError } from "@/lib/zero-limit-i
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage({ params }) {
+export default async function SettingsPage(props) {
+  const params = await props.params;
   let context, space;
   try {
     [context, space] = await Promise.all([getAccessibleSpacesForCurrentProfile(), getWorkspaceSettings(params.spaceId)]);

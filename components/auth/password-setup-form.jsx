@@ -103,7 +103,6 @@ export function PasswordSetupForm() {
       });
 
       router.push(result.redirectTo || "/espace-client");
-      router.refresh();
     } catch (error) {
       setState({
         status: "error",

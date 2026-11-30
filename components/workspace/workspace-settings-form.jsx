@@ -14,7 +14,13 @@ export function WorkspaceSettingsForm({ space, labels }) {
     setPending(true); setFeedback("");
     try {
       await requestCoreJson(`/api/spaces/${encodeURIComponent(space.id)}/settings`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ operation, value }) });
-      setFeedback(settings.saved); router.refresh();
+      if (operation === "archive" || operation === "restore") {
+        // A lifecycle change can replace the whole workspace shell.
+        window.location.reload();
+        return;
+      }
+      setFeedback(settings.saved);
+      router.refresh();
     } catch (error) {
       setFeedback(settings.errors[error.result?.code] || settings.errors.unexpected_error);
     } finally { setPending(false); }

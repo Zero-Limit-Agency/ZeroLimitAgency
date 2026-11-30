@@ -4,7 +4,8 @@ import { archiveSpace, renameCreatorSpace, renamePersonalSpace, restoreSpace, up
 
 const handlers = { rename_personal: renamePersonalSpace, rename_creator: renameCreatorSpace, rename_team: updateTeamOrganizationName, change_slug: updateTeamSlug, archive: archiveSpace, restore: restoreSpace };
 
-export async function POST(request, { params }) {
+export async function POST(request, props) {
+  const params = await props.params;
   try {
     const body = await request.json().catch(() => ({}));
     const handler = handlers[body.operation];

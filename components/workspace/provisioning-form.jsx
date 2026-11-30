@@ -17,7 +17,7 @@ export function ProvisioningForm({ kind, labels, existingProfessions = [], creat
     try {
       const result = await requestCoreJson("/api/spaces/provision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, profession, name, slug: slug || derivedSlug }) });
       if (!result.spaceId) throw new Error("Missing space ID");
-      setState({ status: "success", message: labels.ready }); router.push(`/espace/${result.spaceId}`); router.refresh();
+      setState({ status: "success", message: labels.ready }); router.push(`/espace/${result.spaceId}`);
     } catch (error) {
       setState({ status: "error", message: error.result?.error || labels.genericError });
     }
