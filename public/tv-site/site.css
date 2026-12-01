@@ -414,6 +414,10 @@ h2 {
   display: inline-block;
   margin-top: 12px;
 }
+.publication a.publication-source {
+  display: block;
+  width: fit-content;
+}
 .publication details {
   margin-top: 12px;
 }

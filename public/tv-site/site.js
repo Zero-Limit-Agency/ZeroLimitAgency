@@ -280,7 +280,9 @@ function postCard(post) {
     dateStyle: "medium",
   }).format(new Date(post.publishedAt));
   card.append(heading, date);
-  if (post.text) card.append(postText(post.text));
+  const excerpt = postText(post.text ?? "");
+  const hasText = Boolean(excerpt.textContent);
+  if (hasText) card.append(excerpt);
   const url = "https://x.com/Z0LimitTV/status/" + post.id;
   if (post.mediaPreview) card.append(mediaLink(post.mediaPreview, url, text));
   if (Number.isSafeInteger(post.likeCount) && post.likeCount >= 0) {
@@ -298,6 +300,7 @@ function postCard(post) {
         window.getSelection()?.toString()) return;
     link.click();
   });
+  link.className = "publication-source";
   const details = document.createElement("details");
   const summary = document.createElement("summary");
   summary.textContent = text.embedPost;
@@ -320,6 +323,7 @@ function postCard(post) {
       embed.textContent = text.unavailablePost;
     }
   });
+  if (!hasText && !post.mediaPreview) details.open = true;
   card.append(link, details);
   return card;
 }
