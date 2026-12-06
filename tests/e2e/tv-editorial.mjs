@@ -308,6 +308,14 @@ try {
   posts.get(tweetId).verified_at = "2000-01-01T00:00:00.000Z";
   posts.get(tweetId).media_preview = {kind:"photo",url:"https://pbs.twimg.com/media/test.jpg"};
   posts.get(tweetId).metadata_verified_at = "2000-01-01T00:00:00.000Z";
+  const defaultTvIcon = await call(tv,"/favicon.ico");
+  const explicitTvIcon = await call(tv,"/tv-site/brand/favicon.ico");
+  const agencyIcon = await call(agency,"/favicon.ico");
+  assert.equal(defaultTvIcon.status,200);
+  assert.equal(explicitTvIcon.status,200);
+  const tvIconBytes = await defaultTvIcon.arrayBuffer();
+  assert.deepEqual(tvIconBytes,await explicitTvIcon.arrayBuffer());
+  assert.notDeepEqual(tvIconBytes,await agencyIcon.arrayBuffer());
   const expired = await (await call(tv, "/api/public/tv")).json();
   assert.match(expired.posts[0].text, /publication de test/);
   assert.equal(expired.posts[0].mediaPreview.url, "https://pbs.twimg.com/media/test.jpg");
