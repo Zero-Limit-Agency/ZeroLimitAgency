@@ -3,7 +3,7 @@ import { renderTvRelease } from "@/lib/tv-release";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
+export function GET(request) {
   if (!isTvPreviewEnabled()) return new Response(null, { status: 404 });
-  return renderTvRelease({ preview: true });
+  return renderTvRelease({ preview: true, maintenancePreview: new URL(request.url).searchParams.get("maintenance") === "1" });
 }

@@ -1,4 +1,5 @@
-import { teamInvitationReturnPath } from "@/lib/security/internal-return-url";
+import { isLegacyAccountSetupEnabled } from "@/lib/zero-limit-id/environment";
+import { isSafeTeamInvitationReturnPath, teamInvitationReturnPath } from "@/lib/security/internal-return-url";
 import { redirect } from "next/navigation";
 import { IdentityShell } from "@/components/identity/identity-shell";
 import { IdentityUnavailable } from "@/components/identity/identity-unavailable";
@@ -17,6 +18,11 @@ export default async function Page(props) {
     if (correlationId) return <IdentityUnavailable correlationId={correlationId} />;
     throw error;
   }
-  if (profile.onboarding_completed_at) redirect(teamInvitationReturnPath(searchParams?.next));
-  return <IdentityShell title="Bienvenue" subtitle="Trois étapes rapides, sans créer d’abonnement ni de workspace."><OnboardingForm profile={profile} next={teamInvitationReturnPath(searchParams?.next)} /></IdentityShell>;
+  const next = teamInvitationReturnPath(searchParams?.next);
+  const legacySetup = isLegacyAccountSetupEnabled();
+  const invited = isSafeTeamInvitationReturnPath(next);
+  if (profile.onboarding_completed_at || (!legacySetup && !invited)) redirect(next);
+  return <IdentityShell current title="Bienvenue" subtitle="Renseignez votre profil Zero Limit.">
+    <OnboardingForm profile={profile} next={next} fixedIntent={!legacySetup && invited ? "team" : undefined} />
+  </IdentityShell>;
 }

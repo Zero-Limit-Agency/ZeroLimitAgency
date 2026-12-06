@@ -1,0 +1,69 @@
+@font-face {
+  font-family: Onest;
+  src: url("/tv-site/brand/onest-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 82% 4%, #10378a, transparent 53%), #050508;
+  color: #fff;
+  font-family: Onest, sans-serif;
+}
+main {
+  display: grid;
+  align-content: space-between;
+  gap: clamp(2rem, 8vh, 6rem);
+  min-height: 100svh;
+  max-width: 77rem;
+  padding: clamp(1.25rem, 5vw, 4.5rem);
+  margin: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font: 800 1.15rem Onest, sans-serif;
+}
+header img { border-radius: .65rem; }
+section {
+  max-width: 54rem;
+  padding: clamp(1.25rem, 5vw, 3.75rem);
+  border: 1px solid #769fd844;
+  border-radius: 1.5rem;
+  background: #101725b8;
+  box-shadow: 0 18px 70px #0005;
+}
+.status, footer { color: #91ddff; }
+h1 {
+  margin: .55em 0 .4em;
+  font: 800 clamp(1.38rem, 5.4vw, 4.05rem)/1.02 Onest, sans-serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+p { color: #c4d2e7; max-width: 43ch; line-height: 1.6; }
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 44px;
+  margin-top: .75rem;
+  padding: .7rem 1rem;
+  border-radius: .75rem;
+  background: #004ce6;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+a:hover { background: #135aeb; }
+a:focus-visible { outline: 2px solid #55c9ff; outline-offset: 4px; }
+footer { border-top: 1px solid #536a8a66; padding-top: 1rem; }
+
+a span {
+  width: .55rem;
+  height: .55rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}

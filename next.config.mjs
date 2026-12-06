@@ -10,7 +10,10 @@ const tvHeaders = SECURITY_HEADERS.map((header) => header.key !== "Content-Secur
 const nextConfig = {
   reactStrictMode: true,
   async rewrites() {
-    return { beforeFiles: [{ source: "/", has: [tvHost], destination: "/tv-release" }] };
+    return { beforeFiles: [
+      { source: "/", has: [tvHost], destination: "/tv-release" },
+      { source: "/favicon.ico", has: [tvHost], destination: "/tv-site/brand/favicon.ico" }
+    ] };
   },
   async headers() {
     return [

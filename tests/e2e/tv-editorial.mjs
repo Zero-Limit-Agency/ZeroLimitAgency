@@ -192,7 +192,7 @@ async function verifyInChromium(cookie) {
     await page.goto(agency + "/preview-tv");
     await page.getByText("Une publication de test & de vérification").waitFor();
     await page.goto(tv + "/");
-    assert.equal(await page.locator("link[rel=manifest]").getAttribute("href"), "/tv-site/manifest.webmanifest?v=2");
+    assert.equal(await page.locator("link[rel=manifest]").getAttribute("href"), "/tv-site/manifest.webmanifest?v=3");
     await page.getByText("Une publication de test & de vérification").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.setViewportSize({ width: 1366, height: 900 });
@@ -296,6 +296,10 @@ try {
     assert.equal(previewFeed.status,preview.status);
     assert.equal((await previewFeed.json()).maintenance,tvMaintenance);
     assert.match(await preview.text(),tvMaintenance ? /Zero Limit TV en maintenance/ : /data-feed-url="\/api\/public\/tv-preview"/);
+    const designPreview = await call(agency,"/preview-tv?maintenance=1");
+    assert.equal(designPreview.status,503);
+    assert.match(await designPreview.text(),/\/tv-site\/maintenance\.css/);
+    assert.equal(settings.get("tv_maintenance_mode").enabled,tvMaintenance);
     assert.equal((await call(tv,"/preview-tv")).status,404);
     assert.equal((await call(agency, "/admin", { cookie })).status, 200);
   }
@@ -304,6 +308,14 @@ try {
   posts.get(tweetId).verified_at = "2000-01-01T00:00:00.000Z";
   posts.get(tweetId).media_preview = {kind:"photo",url:"https://pbs.twimg.com/media/test.jpg"};
   posts.get(tweetId).metadata_verified_at = "2000-01-01T00:00:00.000Z";
+  const defaultTvIcon = await call(tv,"/favicon.ico");
+  const explicitTvIcon = await call(tv,"/tv-site/brand/favicon.ico");
+  const agencyIcon = await call(agency,"/favicon.ico");
+  assert.equal(defaultTvIcon.status,200);
+  assert.equal(explicitTvIcon.status,200);
+  const tvIconBytes = await defaultTvIcon.arrayBuffer();
+  assert.deepEqual(tvIconBytes,await explicitTvIcon.arrayBuffer());
+  assert.notDeepEqual(tvIconBytes,await agencyIcon.arrayBuffer());
   const expired = await (await call(tv, "/api/public/tv")).json();
   assert.match(expired.posts[0].text, /publication de test/);
   assert.equal(expired.posts[0].mediaPreview.url, "https://pbs.twimg.com/media/test.jpg");

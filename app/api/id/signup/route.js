@@ -18,7 +18,7 @@ export async function POST(request) {
   const confirmationPath = `/confirmation?next=${encodeURIComponent(redirectTo)}`;
   const result = await signUpWithPassword({ email, password, emailRedirectTo: buildAuthRedirectUrl(confirmationPath, process.env, request.url) });
   if (!result.ok) return NextResponse.json({ success: false, error: "Impossible de créer le compte avec ces informations." }, { status: 400 });
-  const response = NextResponse.json({ success: true, hasSession: Boolean(result.data?.access_token), message: result.data?.access_token ? "Compte créé." : "Consultez votre boîte email pour confirmer votre inscription." });
+  const response = NextResponse.json({ success: true, hasSession: Boolean(result.data?.access_token), message: result.data?.access_token ? "Compte créé." : "Consultez votre boîte email pour confirmer votre inscription. Si vous avez déjà confirmé cette adresse, connectez-vous ou utilisez « Mot de passe oublié »." });
   if (result.data?.access_token) setClientAuthCookies(response, result.data);
   return response;
 }
