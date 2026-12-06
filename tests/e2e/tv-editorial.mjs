@@ -59,11 +59,6 @@ const database = createServer(async (req, res) => {
   if (path === "/rest/v1/profiles") return send(url.searchParams.get("auth_user_id") === "eq."+adminUser.id ? [{id:"owner-profile",auth_user_id:adminUser.id}] : []);
   if (path === "/rest/v1/platform_roles") return send(url.searchParams.get("profile_id")==="eq.owner-profile" ? [{profile_id:"owner-profile",role:"owner"}] : []);
   if (path === "/rest/v1/product_admin_access") return send(grants.get(url.searchParams.get("user_id")?.slice(3)) || []);
-  if (path === "/rest/v1/rpc/set_product_admin_access") {
-    assert.equal(data.actor, adminUser.id);
-    grants.set(data.target_user, data.grants.length ? [{product:data.target_product,permissions:data.grants}] : []);
-    return send(null);
-  }
   if (path === "/rest/v1/rpc/edit_tv_as_admin") {
     assert.ok([adminUser.id, managers.tv.id].includes(data.actor));
     const {operation,payload} = data;
@@ -188,7 +183,12 @@ async function verifyInChromium(cookie) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#zero-limit-tv").scrollIntoViewIfNeeded();
     assert.ok(await page.getByRole("button", { name: "Ajouter au fil" }).isVisible());
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    assert.ok(await page.getByRole("navigation", {name:"Navigation administration"}).isVisible());
+    assert.equal(await page.getByRole("link", {name:"Accès administratifs"}).count(),0);
     await page.goto(tv + "/");
+    assert.equal(await page.locator("link[rel=manifest]").getAttribute("href"), "/tv-site/manifest.webmanifest?v=2");
     await page.getByText("Une publication de test & de vérification").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.setViewportSize({ width: 1366, height: 900 });
@@ -239,17 +239,21 @@ try {
     assert.equal((await response.json()).redirectTo,home);
   }
   const manager = fixtureCookie("tv");
-  for (const [route, method] of [["/api/admin/acces","GET"],["/api/admin/acces","POST"],["/api/admin/maintenance","PATCH"],["/api/admin/tv","PATCH"]]) {
+  for (const [route, method] of [["/api/admin/maintenance","PATCH"],["/api/admin/tv","PATCH"]]) {
     assert.equal((await call(agency,route,{method,cookie:manager,payload:method==="GET"?undefined:{enabled:true}})).status,403);
   }
   for (const key of ["client","ai"]) assert.equal((await call(agency,"/api/admin/tv",{cookie:fixtureCookie(key)})).status,403);
   assert.equal((await call(agency,"/api/admin/tv",{cookie:fixtureCookie("revoked")})).status,200);
-  assert.equal((await call(agency,"/api/admin/acces",{method:"POST",cookie,payload:{userId:managers.revoked.id,product:"tv",permissions:[]}})).status,200);
+  for (const actor of [manager,cookie]) {
+    assert.equal((await call(agency,"/api/admin/acces",{method:"POST",cookie:actor,payload:{permissions:["maintenance"]}})).status,404);
+  }
+  grants.delete(managers.revoked.id);
   assert.equal((await call(agency,"/api/admin/tv",{cookie:fixtureCookie("revoked")})).status,403);
   const managerPage = await call(agency,"/admin/tv",{cookie:manager});
   assert.equal(managerPage.status,200);
   assert.doesNotMatch(await managerPage.text(),/Dossiers validés|Gérer les experts|Accès administratifs/);
-  const privatePage = await call(agency,"/admin/acces",{cookie:manager});
+  const privatePage = await call(agency,"/admin/acces",{cookie});
+  assert.equal(privatePage.status,404);
   assert.doesNotMatch(await privatePage.text(),/Adresse du collaborateur/);
   assert.equal((await call(agency,"/api/admin/tv",{method:"POST",cookie:manager,payload:{url:"https://x.com/Other/status/"+tweetId}})).status,400);
   const verified = await call(agency,"/api/admin/tv",{method:"POST",cookie:manager,payload:{url:tweetUrl,verifyOnly:true}});
@@ -282,8 +286,16 @@ try {
 
   assert.equal((await call(agency, "/api/admin/tv", { method: "PATCH", cookie, payload: { enabled: false } })).status, 200);
   posts.get(tweetId).verified_at = "2000-01-01T00:00:00.000Z";
+  posts.get(tweetId).media_preview = {kind:"photo",url:"https://pbs.twimg.com/media/test.jpg"};
+  posts.get(tweetId).metadata_verified_at = "2000-01-01T00:00:00.000Z";
   const expired = await (await call(tv, "/api/public/tv")).json();
-  assert.equal(expired.posts[0].text, "");
+  assert.match(expired.posts[0].text, /publication de test/);
+  assert.equal(expired.posts[0].mediaPreview.url, "https://pbs.twimg.com/media/test.jpg");
+  for (const [site, path, mime] of [[tv,"/apple-touch-icon.png","image/png"],[tv,"/icon-maskable-512.png","image/png"],[agency,"/favicon.ico","image/x-icon"]]) {
+    const icon = await call(site,path);
+    assert.equal(icon.status,200);
+    assert.match(icon.headers.get("content-type"),new RegExp(mime.replace("x-icon","(?:x-icon|vnd.microsoft.icon)")));
+  }
   assert.equal((await call(agency, "/api/admin/tv", { method: "DELETE", cookie:manager, payload: { id: tweetId } })).status, 200);
   assert.equal(posts.size, 0);
   assert.ok(audit.includes("admin.tv.publish") && audit.includes("admin.tv.refresh") && audit.includes("admin.tv.maintenance") && audit.includes("admin.tv.remove"));

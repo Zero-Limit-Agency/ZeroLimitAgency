@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { hasTrustedMutationOrigin } from "@/lib/security/csrf-origin";
 import { isTvHost } from "@/lib/tv-host";
 
+const TV_INSTALL_ASSETS = new Set([
+  "/favicon.ico", "/favicon.svg", "/favicon-16x16.png", "/favicon-32x32.png", "/favicon-48x48.png",
+  "/apple-touch-icon.png", "/safari-pinned-tab.svg",
+  "/icon-192.png", "/icon-512.png", "/icon-maskable-192.png", "/icon-maskable-512.png",
+]);
+
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function isSameOrigin(request) {
@@ -30,7 +36,7 @@ export function middleware(request) {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
-    if (path === "/" || path === "/api/public/tv" || path.startsWith("/tv-site/")) return NextResponse.next();
+    if (path === "/" || path === "/api/public/tv" || path.startsWith("/tv-site/") || TV_INSTALL_ASSETS.has(path)) return NextResponse.next();
     return new NextResponse(null, { status: 404 });
   }
 

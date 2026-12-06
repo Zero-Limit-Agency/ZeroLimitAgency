@@ -119,25 +119,6 @@
   height: 44px;
   object-fit: contain;
 }
-.zl-grants {
-  border: 0;
-  padding: 0;
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
-  min-width: 0;
-}
-.zl-grants label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-}
-.zl-grants :is(input[type="email"], select) {
-  padding: 0.65rem;
-  border-radius: 0.6rem;
-  max-width: 100%;
-}
 .zl-current .admin-panel {
   overflow-wrap: anywhere;
 }
@@ -205,4 +186,75 @@
 .zl-current .identity-password-wrap:focus-within {
   border-color: #55c9ff;
   box-shadow: 0 0 0 2px #55c9ff44;
+}
+
+.zl-current .zl-brand-mark img {
+  flex: none;
+  border-radius: 12px;
+}
+.zl-current .identity-header {
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.65rem;
+}
+.zl-current .identity-card h1 {
+  max-width: 16ch;
+  line-height: 1.06;
+}
+.zl-current .identity-form {
+  display: grid;
+  gap: 1rem;
+}
+.zl-current .identity-form .identity-feedback:empty {
+  display: none;
+}
+.zl-current .admin-sidebar-link svg {
+  flex: none;
+  color: #8ed7ff;
+}
+.zl-current .admin-unified-header {
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.zl-current .admin-unified-header h1 {
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  line-height: 1.08;
+}
+.zl-current .admin-header-actions {
+  gap: .65rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.zl-current .admin-profile-pill {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.zl-current .admin-mobile-menu-button,
+.zl-maintenance .zl-maintenance-login {
+  align-items: center;
+  gap: .55rem;
+}
+.zl-maintenance .zl-maintenance-login {
+  display: inline-flex;
+  min-height: 44px;
+}
+.zl-maintenance .maintenance-shell {
+  gap: clamp(1.25rem, 4vw, 3rem);
+}
+.zl-maintenance header {
+  flex-wrap: wrap;
+}
+.zl-maintenance h1 {
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  text-wrap: balance;
+}
+@media (max-width: 1024px) {
+  .zl-current .admin-sidebar { visibility: hidden; }
+  .zl-current .admin-sidebar.is-open { visibility: visible; }
+}
+@media (max-width: 640px) {
+  .zl-current .admin-unified-shell,
+  .zl-current .admin-unified-frame { min-width: 0; }
+  .zl-current .admin-panel { padding: .9rem; }
+  .zl-current .admin-header-actions { justify-content: flex-start; }
 }

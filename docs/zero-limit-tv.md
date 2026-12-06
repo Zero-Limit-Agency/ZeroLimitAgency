@@ -2,9 +2,9 @@
 
 Dans **Administration → Zero Limit TV**, coller l’URL publique d’une publication de `@Z0LimitTV`. X confirme l’auteur et fournit l’extrait via `https://publish.x.com/oembed`. Enregistrer le même lien actualise l’entrée. Le bouton **Retirer** enlève la publication du site TV.
 
-Le fil affiche les derniers ajouts en premier. Remettre à jour un lien déjà enregistré conserve sa place. Les cartes préservent les paragraphes et les drapeaux. **Voir plus** ajoute six cartes sur ordinateur, quatre sur tablette et trois sur téléphone. Les visiteurs peuvent utiliser **Afficher la publication ici** pour ouvrir l’embed officiel de X, ou suivre le lien vers X. L’extrait de secours cesse d’être exposé après 24 heures sans revérification.
+Le fil affiche les derniers ajouts en premier. Remettre à jour un lien déjà enregistré conserve sa place. Les cartes préservent les paragraphes et les drapeaux. **Voir plus** ajoute six cartes sur ordinateur, quatre sur tablette et trois sur téléphone. Les visiteurs peuvent utiliser **Afficher la publication ici** pour ouvrir l’embed officiel de X, ou suivre le lien vers X. Le dernier extrait vérifié reste visible tant que la publication figure dans le fil. Si le post est supprimé sur X, retirez-le aussi du fil TV.
 
-Les vignettes cliquables et le nombre de mentions J’aime viennent de l’API officielle X. oEmbed fournit l’intégration officielle, sans ces données séparées. Après validation des coûts du fournisseur, `X_TV_API_TOKEN` peut être défini côté serveur sur `z0agency`. Chaque ajout ou réimport demande alors les métadonnées une fois, sous réserve de l’accès X. Une vidéo utilise sa vignette et s’ouvre sur X. En l’absence de données valides, le lien et l’embed restent disponibles. Le cache de métadonnées cesse de les exposer après 24 heures sans revérification.
+Les vignettes cliquables et le nombre de mentions J’aime viennent de l’API officielle X. oEmbed fournit l’intégration officielle, sans ces données séparées. Après validation des coûts du fournisseur, `X_TV_API_TOKEN` peut être défini côté serveur sur `z0agency`. Chaque ajout ou réimport demande alors les métadonnées une fois, sous réserve de l’accès X. Une vidéo utilise sa vignette et s’ouvre sur X. En l’absence de données valides, le lien et l’embed restent disponibles. La dernière vignette vérifiée reste visible. Le compteur de mentions J’aime expire après 24 heures.
 
 ## Maintenance
 
@@ -49,11 +49,10 @@ Après validation du déploiement et de la migration, ajouter une publication r�
 
 ## Déléguer la rédaction TV
 
-1. Sur le domaine Agency, ouvrir **Connexion**, se connecter avec le compte OWNER, puis ouvrir **Administration → Accès administratifs**.
-2. Saisir l’adresse individuelle du collaborateur et choisir **Zero Limit TV**. La sélection initiale couvre la lecture, la publication/actualisation et le retrait. La case maintenance correspond à une délégation distincte. Pour un nouveau compte, cocher **Inviter par e-mail si le compte est nouveau**, puis **Enregistrer les accès**.
-3. Le nouveau collaborateur suit le lien personnel envoyé par Supabase et définit son mot de passe. Un compte existant conserve ses identifiants et peut utiliser **Mot de passe oublié**. Dans une fenêtre privée, vérifier que la connexion sur `/connexion` ouvre `/admin/tv` pour un manager exclusivement TV. Les collaborateurs multiproduits arrivent sur `/admin/produits`.
-4. Coller le lien public du post de @Z0LimitTV, choisir **Vérifier le lien**, puis **Ajouter au fil**. La vérification seule ne publie rien. Recoller le même lien actualise la publication. Le lien du fil ouvre l’original.
-5. Pour retirer une délégation, ouvrir **Accès administratifs**, identifier le compte et le produit, puis **Révoquer** et confirmer. Une session déjà ouverte perd l’autorisation au prochain appel serveur. Le journal affiche l’auteur des opérations.
+1. Dans **Supabase → Authentication → Users**, inviter le collaborateur à son adresse individuelle et relever l’UUID du compte. Le collaborateur suit le lien personnel et définit son mot de passe via le parcours de récupération Zero Limit ID.
+2. Depuis le SQL Editor Supabase, exécuter `public.set_product_admin_access` avec l’UUID Auth d’un OWNER canonique vérifié, l’UUID du manager, le produit `tv` et les permissions `array['read','publish','remove']`. Ajouter `maintenance` uniquement sur délégation explicite. La fonction journalise les changements dans `public.audit_logs`.
+3. Dans une fenêtre privée, vérifier que le manager se connecte sur `/connexion` et arrive sur `/admin/tv`. Coller le lien public, choisir **Vérifier le lien**, puis **Ajouter au fil**.
+4. **Compte temporaire à fermer après la recette.** Passer un tableau vide (`'{}'::text[]`) à la même fonction pour révoquer le périmètre TV, vérifier le refus dans la session ouverte, puis supprimer le compte Auth de test dans Supabase.
 
 ## Transition et recette avant production
 

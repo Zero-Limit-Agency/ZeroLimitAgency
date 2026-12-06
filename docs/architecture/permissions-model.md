@@ -26,3 +26,5 @@ Audit triggers cover organization changes, membership changes, platform-role cha
 ## Administration multiproduit
 
 Le rôle canonique est désormais `platform_roles.role='owner'` (voir [platform-roles.md](platform-roles.md)). Les permissions produit proviennent de `public.product_admin_access`, une ligne par identité Auth et par produit. Elles sont relues côté serveur sans cache partagé. Les routes et pages générales exigent le propriétaire. Les quatre méthodes TV exigent respectivement lecture, publication, retrait ou maintenance selon l’action. Les RPC de mutation reprennent le contrôle d’autorité et écrivent le journal dans la même transaction. Seul le rôle serveur peut les appeler. Le catalogue AI contient des capacités individuelles réservées à un usage futur dans le produit privé.
+
+Les délégations sont administrées dans Supabase. Le site ne fournit aucun écran ni point d’entrée HTTP pour les modifier. Le journal des changements reste consultable dans `public.audit_logs`.

@@ -1,4 +1,5 @@
 import { DEFAULT_MAINTENANCE_SETTINGS, normalizeMaintenanceSettings } from "@/lib/maintenance";
+import { Icon } from "@/components/marketing/icons";
 import { BrandMark } from "@/components/zero-limit-brand";
 import "@/components/zero-limit-brand.css";
 
@@ -6,7 +7,7 @@ export function MaintenanceScreen({ settings = DEFAULT_MAINTENANCE_SETTINGS }) {
   const state = normalizeMaintenanceSettings(settings);
   return <div className="zl-current zl-maintenance">
     <main className="maintenance-shell">
-      <header><BrandMark /><a href="/connexion">Zero Limit ID ↗</a></header>
+      <header><BrandMark /><a className="zl-maintenance-login" href="/connexion">Zero Limit ID <Icon name="arrow" size={17} /></a></header>
       <section aria-labelledby="maintenance-title">
         <p className="zl-status">Maintenance</p>
         <h1 id="maintenance-title">{state.title}</h1>
