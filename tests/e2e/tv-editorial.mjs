@@ -19,6 +19,17 @@ let limiterAvailable = false;
 const adminUser = { id: "00000000-0000-4000-8000-000000000001", email: "agency-admin@example.test" };
 const clientUser = { id: "00000000-0000-4000-8000-000000000002", email: "agency-client@example.test" };
 
+const managers = Object.fromEntries(["tv","ai","revoked"].map((key,i) => [key, {
+  id: `00000000-0000-4000-8000-00000000000${i+3}`, email: key+"@example.test"
+}]));
+const users = { admin: adminUser, client: clientUser, ...managers };
+const grants = new Map([
+  [managers.tv.id, [{product:"tv",permissions:["read","publish","remove"]}]],
+  [managers.ai.id, [{product:"ai",permissions:["support"]}]],
+  [managers.revoked.id, [{product:"tv",permissions:["read"]}]]
+]);
+const fixtureCookie = key => "zla_client_access_token=tv-fixture-"+key;
+
 const database = createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const send = (payload, status = 200) =>
@@ -36,15 +47,37 @@ const database = createServer(async (req, res) => {
   }
   if (path === "/auth/v1/token") {
     authCalls += 1;
-    return send({ user: adminUser, access_token: "tv-fixture-admin", refresh_token: "tv-fixture-refresh" });
+    const entry = Object.entries(users).find(([,user])=>user.email===data.email);
+    return entry ? send({ user: entry[1], access_token: "tv-fixture-"+entry[0], refresh_token: "tv-fixture-refresh" }) : send({},401);
   }
   if (path === "/auth/v1/user") {
-    if (req.headers.authorization === "Bearer tv-fixture-admin") return send(adminUser);
+    const user = users[req.headers.authorization?.replace("Bearer tv-fixture-","")];
+    if (user) return send(user);
     if (req.headers.authorization === "Bearer tv-fixture-client") return send(clientUser);
     return send({}, 401);
   }
+  if (path === "/rest/v1/profiles") return send(url.searchParams.get("auth_user_id") === "eq."+adminUser.id ? [{id:"owner-profile",auth_user_id:adminUser.id}] : []);
+  if (path === "/rest/v1/platform_roles") return send(url.searchParams.get("profile_id")==="eq.owner-profile" ? [{profile_id:"owner-profile",role:"owner"}] : []);
+  if (path === "/rest/v1/product_admin_access") return send(grants.get(url.searchParams.get("user_id")?.slice(3)) || []);
+  if (path === "/rest/v1/rpc/set_product_admin_access") {
+    assert.equal(data.actor, adminUser.id);
+    grants.set(data.target_user, data.grants.length ? [{product:data.target_product,permissions:data.grants}] : []);
+    return send(null);
+  }
+  if (path === "/rest/v1/rpc/edit_tv_as_admin") {
+    assert.ok([adminUser.id, managers.tv.id].includes(data.actor));
+    const {operation,payload} = data;
+    let event = operation;
+    if (operation==="publish") {
+      if (posts.has(payload.tweet_id)) event="refresh";
+      posts.set(payload.tweet_id,payload);
+    } else if (operation==="remove") posts.delete(payload.tweet_id);
+    else settings.set("tv_maintenance_mode",{enabled:payload.enabled});
+    audit.push("admin.tv."+event);
+    return send(event);
+  }
   if (path === "/rest/v1/user_roles") {
-    return send([{ role: url.searchParams.get("user_id") === `eq.${adminUser.id}` ? "admin" : "client" }]);
+    return send([{ role: url.searchParams.get("user_id") === `eq.${managers.tv.id}` ? "admin" : "client" }]);
   }
   if (path === "/rest/v1/global_site_settings") {
     if (req.method === "POST") {
@@ -131,7 +164,25 @@ async function verifyInChromium(cookie) {
       delete headers["content-length"];
       await route.fulfill({ status: response.status, headers, body: Buffer.from(await response.arrayBuffer()) });
     });
-    await page.goto(agency + "/admin");
+    const ownerCookie = cookie;
+    cookie = "";
+    settings.set("maintenance_mode", {enabled:true,title:"Intervention de recette",message:"Message dynamique.",note:"Note de recette."});
+    for (const width of [390,1366]) {
+      await page.setViewportSize({width,height:900});
+      await page.goto(agency + "/");
+      await page.getByRole("heading",{name:"Intervention de recette"}).waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true);
+      await page.getByRole("link",{name:/Zero Limit ID/}).click();
+      await page.getByRole("button",{name:"Se connecter",exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    settings.delete("maintenance_mode");
+    cookie = fixtureCookie("tv");
+    await page.goto(agency + "/admin/tv");
+    await page.getByRole("button",{name:"Vérifier le lien"}).waitFor();
+    assert.equal(await page.getByRole("button",{name:/Activer la maintenance/}).count(),0);
+    cookie = ownerCookie;
+    await page.goto(agency + "/admin/tv");
     await page.getByRole("textbox", { name: "Lien de la publication X" }).waitFor();
     assert.ok(await page.getByRole("button", { name: "Activer la maintenance TV" }).isVisible());
     await page.setViewportSize({ width: 390, height: 844 });
@@ -183,8 +234,29 @@ try {
   assert.equal((await call(agency, "/api/admin/tv", { method: "POST", cookie, payload: { url: tweetUrl }, origin: tv })).status, 403);
   assert.equal(posts.size, 0);
 
+  for (const [key, home] of [["tv","/admin/tv"],["revoked","/admin/tv"],["ai","/admin/produits"]]) {
+    const response = await call(agency,"/api/id/login",{method:"POST",payload:{...loginPayload,email:users[key].email}});
+    assert.equal((await response.json()).redirectTo,home);
+  }
+  const manager = fixtureCookie("tv");
+  for (const [route, method] of [["/api/admin/acces","GET"],["/api/admin/acces","POST"],["/api/admin/maintenance","PATCH"],["/api/admin/tv","PATCH"]]) {
+    assert.equal((await call(agency,route,{method,cookie:manager,payload:method==="GET"?undefined:{enabled:true}})).status,403);
+  }
+  for (const key of ["client","ai"]) assert.equal((await call(agency,"/api/admin/tv",{cookie:fixtureCookie(key)})).status,403);
+  assert.equal((await call(agency,"/api/admin/tv",{cookie:fixtureCookie("revoked")})).status,200);
+  assert.equal((await call(agency,"/api/admin/acces",{method:"POST",cookie,payload:{userId:managers.revoked.id,product:"tv",permissions:[]}})).status,200);
+  assert.equal((await call(agency,"/api/admin/tv",{cookie:fixtureCookie("revoked")})).status,403);
+  const managerPage = await call(agency,"/admin/tv",{cookie:manager});
+  assert.equal(managerPage.status,200);
+  assert.doesNotMatch(await managerPage.text(),/Dossiers validés|Gérer les experts|Accès administratifs/);
+  const privatePage = await call(agency,"/admin/acces",{cookie:manager});
+  assert.doesNotMatch(await privatePage.text(),/Adresse du collaborateur/);
+  assert.equal((await call(agency,"/api/admin/tv",{method:"POST",cookie:manager,payload:{url:"https://x.com/Other/status/"+tweetId}})).status,400);
+  const verified = await call(agency,"/api/admin/tv",{method:"POST",cookie:manager,payload:{url:tweetUrl,verifyOnly:true}});
+  assert.equal(verified.status,200);
+  assert.equal(posts.size,0);
   for (const url of [tweetUrl, tweetUrl + "/photo/1?s=20"]) {
-    const response = await call(agency, "/api/admin/tv", { method: "POST", cookie, payload: { url } });
+    const response = await call(agency, "/api/admin/tv", { method: "POST", cookie:manager, payload: { url } });
     assert.equal(response.status, 200, await response.text());
   }
   assert.equal(posts.size, 1);
@@ -212,9 +284,9 @@ try {
   posts.get(tweetId).verified_at = "2000-01-01T00:00:00.000Z";
   const expired = await (await call(tv, "/api/public/tv")).json();
   assert.equal(expired.posts[0].text, "");
-  assert.equal((await call(agency, "/api/admin/tv", { method: "DELETE", cookie, payload: { id: tweetId } })).status, 200);
+  assert.equal((await call(agency, "/api/admin/tv", { method: "DELETE", cookie:manager, payload: { id: tweetId } })).status, 200);
   assert.equal(posts.size, 0);
-  assert.ok(audit.includes("admin.tv.publish") && audit.includes("admin.tv.maintenance") && audit.includes("admin.tv.remove"));
+  assert.ok(audit.includes("admin.tv.publish") && audit.includes("admin.tv.refresh") && audit.includes("admin.tv.maintenance") && audit.includes("admin.tv.remove"));
   console.log("\nConnexion, publication, déduplication, retrait et isolation des maintenances vérifiés.");
 } finally {
   if (server.exitCode === null && server.signalCode === null) {

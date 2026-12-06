@@ -46,3 +46,19 @@ Le parcours de bout en bout démarre le build Next avec un double local de Supab
 Le dernier outil vérifie les deux domaines et soumet un formulaire de connexion vide. La soumission doit atteindre HTTP 400 après le contrôle d’origine et le compteur partagé, avant l’appel à Supabase Auth. Ajouter `-- --agency-maintenance`, `-- --tv-maintenance` ou les deux selon l’état attendu. Avec `--tweet ID`, l’outil vérifie aussi la présence d’une publication. En développement, passer `--local http://127.0.0.1:3000` pour tester les deux hôtes sur un serveur local. [Configuration du compteur](security/18-rate-limiting-launch.md)
 
 Après validation du déploiement et de la migration, ajouter une publication réelle depuis l’administration et vérifier sa carte et son média sur le domaine TV. La vérification locale utilise exclusivement des données de test.
+
+## Déléguer la rédaction TV
+
+1. Sur le domaine Agency, ouvrir **Connexion**, se connecter avec le compte OWNER, puis ouvrir **Administration → Accès administratifs**.
+2. Saisir l’adresse individuelle du collaborateur et choisir **Zero Limit TV**. La sélection initiale couvre la lecture, la publication/actualisation et le retrait. La case maintenance correspond à une délégation distincte. Pour un nouveau compte, cocher **Inviter par e-mail si le compte est nouveau**, puis **Enregistrer les accès**.
+3. Le nouveau collaborateur suit le lien personnel envoyé par Supabase et définit son mot de passe. Un compte existant conserve ses identifiants et peut utiliser **Mot de passe oublié**. Dans une fenêtre privée, vérifier que la connexion sur `/connexion` ouvre `/admin/tv` pour un manager exclusivement TV. Les collaborateurs multiproduits arrivent sur `/admin/produits`.
+4. Coller le lien public du post de @Z0LimitTV, choisir **Vérifier le lien**, puis **Ajouter au fil**. La vérification seule ne publie rien. Recoller le même lien actualise la publication. Le lien du fil ouvre l’original.
+5. Pour retirer une délégation, ouvrir **Accès administratifs**, identifier le compte et le produit, puis **Révoquer** et confirmer. Une session déjà ouverte perd l’autorisation au prochain appel serveur. Le journal affiche l’auteur des opérations.
+
+## Transition et recette avant production
+
+- Comparer en privé l’UUID du compte Auth du fondateur avec la relation `profiles.auth_user_id → platform_roles.profile_id`, rôle `owner`. Vérifier sa connexion personnelle à `/owner`. Le nombre de propriétaires ne confirme pas à lui seul l’identité du fondateur.
+- Inventorier les anciens `user_roles.role='admin'` et faire valider leurs besoins individuels. Si le propriétaire vérifié manque, appliquer la procédure contrôlée de [platform-roles.md](architecture/platform-roles.md) avant la bascule. Aucun compte n’est promu pendant la migration.
+- Sur une base de recette isolée disposant du schéma précédent, appliquer la migration `20261206172140_product_admin_access.sql`, puis la version applicative correspondante. Configurer l’URL de retour autorisée de Supabase vers `/nouveau-mot-de-passe` sur l’origine de recette et utiliser une boîte de test pour valider l’invitation.
+- Vérifier le propriétaire, le manager, le compte AI, le compte ordinaire et la révocation. Tester séparément les deux maintenances. En production, vérifier le propriétaire et préparer ses délégations avant la fenêtre de bascule. Appliquer migration et code ensemble après validation personnelle. Les droits historiques ne sont plus pris en compte par les contrôles généraux, y compris les politiques RLS qui appellent `is_admin_user()`.
+- Les cases AI enregistrent uniquement les délégations métier individuelles. La gestion technique, les quotas, la facturation et les rôles restent réservés au fondateur. Le raccordement au produit privé relève du chantier AI.

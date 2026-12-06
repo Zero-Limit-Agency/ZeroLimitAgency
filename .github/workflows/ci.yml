@@ -45,5 +45,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Node and security tests
+        run: npm test
+
       - name: Build
         run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Product access and TV editorial checks
+        run: CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')" npm run test:e2e:tv

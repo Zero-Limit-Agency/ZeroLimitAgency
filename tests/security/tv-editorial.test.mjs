@@ -110,8 +110,8 @@ test("les écritures TV restent réservées au serveur et la maintenance a sa pr
   const store = await readFile("lib/tv-store.js", "utf8");
   assert.match(store, /"tv_maintenance_mode"/);
   const route = await readFile("app/api/admin/tv/route.js", "utf8");
-  for (const verb of ["GET", "POST", "PATCH", "DELETE"]) {
-    assert.match(route, new RegExp(`function ${verb}\\([^)]*\\) \\{\\s*const guard = await requireAdminApiSession\\(\\)`));
+  for (const [verb, permission] of Object.entries({GET:"read",POST:"publish",PATCH:"maintenance",DELETE:"remove"})) {
+    assert.match(route, new RegExp(`function ${verb}\\([^)]*\\) \\{\\s*const guard = await requireTvApiSession\\("${permission}"\\)`));
   }
 });
 

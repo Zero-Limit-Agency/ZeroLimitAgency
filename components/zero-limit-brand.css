@@ -1,0 +1,208 @@
+@font-face {
+  font-family: ZLOnest;
+  src: url("/tv-site/brand/onest-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: ZLSyne;
+  src: url("/tv-site/brand/syne-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+.zl-current.zl-current {
+  --zl-line: #283749;
+  --zl-gold: #55c9ff;
+  --zl-ivory: white;
+  --zl-text-primary: white;
+  --zl-text-secondary: #c4cfdf;
+  --zl-text-tertiary: #a7b5ca;
+  --zl-surface: #101725;
+  min-height: 100svh;
+  color: white;
+  color-scheme: dark;
+  font-family: ZLOnest, sans-serif;
+  background:
+    radial-gradient(ellipse at 86% 0%, #102e65 0%, transparent 52%), #050508;
+}
+.zl-current :is(h1, h2, h3, .admin-sidebar-brand, .zl-brand-mark) {
+  font-family: ZLSyne, sans-serif;
+}
+.zl-current .identity-ambient {
+  background: none;
+}
+.zl-current
+  :is(
+    .identity-card,
+    .admin-sidebar,
+    .admin-unified-frame,
+    .admin-panel,
+    .admin-subpanel,
+    .admin-list-card,
+    .admin-unified-header
+  ) {
+  background: #101725eb;
+  border-color: #2a394f;
+  box-shadow: 0 12px 32px #0003;
+  color: white;
+}
+.zl-current
+  :is(
+    .admin-filter-chip.is-active,
+    .admin-sidebar-link.is-active,
+    .admin-sidebar-link:hover,
+    .admin-record-action-primary,
+    .button-primary,
+    .button-primary:hover
+  ) {
+  background: #004ce6;
+  color: white;
+  border-color: #4888ed;
+  box-shadow: none;
+}
+.zl-current
+  :is(
+    .button-dark,
+    .admin-mobile-menu-button,
+    .admin-profile-pill,
+    .admin-filter-chip,
+    .admin-sidebar-logout,
+    .admin-sidebar-link,
+    .admin-empty-state
+  ) {
+  background: #141d2a;
+  color: #e6effc;
+  border-color: #34445a;
+}
+.zl-current
+  :is(
+    .eyebrow,
+    .auth-inline-link,
+    .admin-inline-note,
+    .admin-breadcrumb,
+    .form-note-success
+  ) {
+  color: #a2dcff;
+}
+.zl-current .eyebrow::before {
+  background: #55c9ff;
+  box-shadow: none;
+}
+.zl-current
+  :is(input:not([type="checkbox"]), select, textarea, .identity-password-wrap) {
+  background-color: #0c131e;
+  border-color: #3a4960;
+  color: white;
+  font-family: inherit;
+}
+.zl-current :focus-visible {
+  outline: 2px solid #55c9ff;
+  outline-offset: 3px;
+}
+.zl-current [role="alert"],
+.zl-current .identity-feedback.error {
+  color: #ffafb5;
+}
+.zl-current .identity-feedback.success {
+  color: #9adeff;
+}
+.zl-current .zl-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: white;
+  text-decoration: none;
+  font-weight: 800;
+}
+.zl-brand-mark img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.zl-grants {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  min-width: 0;
+}
+.zl-grants label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+.zl-grants :is(input[type="email"], select) {
+  padding: 0.65rem;
+  border-radius: 0.6rem;
+  max-width: 100%;
+}
+.zl-current .admin-panel {
+  overflow-wrap: anywhere;
+}
+.zl-maintenance .maintenance-shell {
+  margin: auto;
+  min-height: 100svh;
+  width: min(100%, 80rem);
+  padding: clamp(1.4rem, 5vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+}
+.zl-maintenance header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.zl-maintenance a {
+  color: #b7e7ff;
+}
+.zl-maintenance section {
+  max-width: 52rem;
+  padding: 2rem 0;
+}
+.zl-maintenance h1 {
+  margin: 0.5em 0;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.zl-maintenance .zl-message {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  color: #d3deed;
+  max-width: 48ch;
+}
+.zl-maintenance .zl-status,
+.zl-maintenance footer {
+  color: #55c9ff;
+  font-weight: 600;
+}
+.zl-maintenance .button {
+  margin-top: 1.5rem;
+}
+.zl-maintenance footer {
+  border-top: 1px solid #293444;
+  padding-top: 1.2rem;
+}
+.zl-current .identity-card h1,
+.zl-current .admin-unified-header h1 {
+  font-family: ZLSyne, sans-serif;
+}
+.zl-current .admin-sidebar-brand .zl-brand-mark span {
+  color: white;
+  font-size: 1.15rem;
+}
+.zl-current .identity-form .button-primary,
+.zl-current .identity-form .button-primary:hover {
+  background: #004ce6;
+  color: white;
+  border-color: #4888ed;
+}
+.zl-current .identity-password-wrap:focus-within {
+  border-color: #55c9ff;
+  box-shadow: 0 0 0 2px #55c9ff44;
+}
