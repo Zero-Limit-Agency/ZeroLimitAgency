@@ -123,7 +123,9 @@ try {
     await page.getByLabel('Adresse email').fill(user.email);
     await page.getByLabel('Mot de passe', { exact: true }).fill('fixture-password');
     await page.getByLabel('Confirmer le mot de passe').fill('fixture-password');
-    await page.locator('input[name=terms]').check();
+    const terms = page.locator('input[name=terms]');
+    await terms.check();
+    assert.equal(await terms.evaluate(input => getComputedStyle(input).backgroundColor), 'rgb(0, 76, 230)');
     await page.getByRole('button', { name: 'Créer mon Zero Limit ID' }).click();
     await page.getByRole('status').filter({ hasText: 'Consultez votre boîte email' }).waitFor();
     const signup = state.calls.find(c => c.path === '/auth/v1/signup');

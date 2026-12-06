@@ -290,3 +290,16 @@
   margin-bottom: 0;
   list-style: none;
 }
+
+.zl-current .identity-check input[type="checkbox"] {
+  border-color: #3a526e;
+  background: #0c131e;
+}
+.zl-current .identity-check input[type="checkbox"]:checked {
+  border-color: #55c9ff;
+  background: #004ce6;
+}
+.zl-current .identity-check a {
+  color: #a2dcff;
+  text-decoration-color: #55c9ff;
+}
