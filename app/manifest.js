@@ -1,46 +1,46 @@
 export default function manifest() {
   return {
-    name: "Zero Limit Agency",
+    name: "Zero Limit",
     short_name: "Zero Limit",
     description:
-      "Zero Limit Agency, agence e-sport, management, marketing et design pour structurer les projets, renforcer l'image et accompagner les talents.",
+      "Zero Limit — Beyond Every Limit",
     start_url: "/",
     display: "standalone",
-    background_color: "#1A0009",
-    theme_color: "#6A1224",
+    background_color: "#050508",
+    theme_color: "#004CE6",
     icons: [
       {
-        src: "/icon-192.png",
+        src: "/icon-192.png?v=2",
         sizes: "192x192",
         type: "image/png",
         purpose: "any"
       },
       {
-        src: "/icon-512.png",
+        src: "/icon-512.png?v=2",
         sizes: "512x512",
         type: "image/png",
         purpose: "any"
       },
       {
-        src: "/icon-1024.png",
+        src: "/icon-1024.png?v=2",
         sizes: "1024x1024",
         type: "image/png",
         purpose: "any"
       },
       {
-        src: "/icon-maskable-192.png",
+        src: "/icon-maskable-192.png?v=2",
         sizes: "192x192",
         type: "image/png",
         purpose: "maskable"
       },
       {
-        src: "/icon-maskable-512.png",
+        src: "/icon-maskable-512.png?v=2",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable"
       },
       {
-        src: "/icon-maskable-1024.png",
+        src: "/icon-maskable-1024.png?v=2",
         sizes: "1024x1024",
         type: "image/png",
         purpose: "maskable"

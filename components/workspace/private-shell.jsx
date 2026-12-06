@@ -18,7 +18,7 @@ function AccountArea({ profile, labels, compact = false }) {
 export function PrivateShell({ children, profile, spaces, currentSpace, modules = [], labels }) {
   return <div className={`private-shell${currentSpace ? " has-space" : ""}`}>
     <header className="private-topbar">
-      <Link className="private-brand" href="/espace" aria-label="Zero Limit — espaces"><span aria-hidden="true">ZL</span><strong>ZERO LIMIT</strong></Link>
+      <Link className="private-brand" href="/espace" aria-label="Zero Limit — espaces"><img src="/assets/logo.jpg" width="36" height="36" alt="" /><strong>ZERO LIMIT</strong></Link>
       {spaces.length > 0
         ? <SpaceSwitcher spaces={spaces} currentSpace={currentSpace} labels={labels} />
         : <div className="space-switcher-empty" role="status">{labels.noActiveSpace}</div>}

@@ -12,7 +12,7 @@ async function tvRequest(method, body, signal) {
   return result;
 }
 
-export function TvEditor() {
+export function TvEditor({ permissions }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState("");
@@ -33,19 +33,21 @@ export function TvEditor() {
     setMessage("");
     try {
       const result = await tvRequest(method, payload);
-      if (method === "PATCH") {
+      if (payload.verifyOnly) {
+        setMessage("Lien vérifié · " + (result.post.excerpt || result.post.author_name));
+      } else if (method === "PATCH") {
         setData((current) => ({ ...current, maintenance: result.maintenance }));
         setMessage(result.maintenance ? "Maintenance TV activée." : "Maintenance TV désactivée.");
       } else if (method === "POST") {
         const post = result.post;
         setData((current) => ({
           ...current,
-          posts: [post, ...current.posts.filter((item) => item.tweet_id !== post.tweet_id)]
-            .sort((left, right) => Date.parse(right.published_at) - Date.parse(left.published_at))
-            .slice(0, 60)
+          posts: (current.posts.some(item => item.tweet_id === post.tweet_id)
+            ? current.posts.map(item => item.tweet_id === post.tweet_id ? post : item)
+            : [post, ...current.posts]).slice(0, 60)
         }));
         setUrl("");
-        setMessage("Publication ajoutée au fil TV.");
+        setMessage(result.event === "refresh" ? "Publication actualisée." : "Publication ajoutée au fil TV.");
       } else {
         setData((current) => ({ ...current, posts: current.posts.filter((post) => post.tweet_id !== payload.id) }));
         setMessage("Publication retirée du fil TV.");
@@ -67,14 +69,14 @@ export function TvEditor() {
       </div>
       {data ? (
         <>
-          <div className="admin-actions">
+          {permissions.includes("maintenance") && <div className="admin-actions">
             <button className="button button-dark" type="button" disabled={busy}
               onClick={() => change("PATCH", { enabled: !data.maintenance })}>
               {data.maintenance ? "Désactiver la maintenance TV" : "Activer la maintenance TV"}
             </button>
             <span className="admin-inline-note">{data.maintenance ? "TV en maintenance" : "TV ouverte au public"}</span>
-          </div>
-          <form className="admin-meta-grid" onSubmit={(event) => {
+          </div>}
+          {permissions.includes("publish") && <form className="admin-meta-grid" onSubmit={(event) => {
             event.preventDefault();
             change("POST", { url });
           }}>
@@ -83,17 +85,18 @@ export function TvEditor() {
               <input type="url" required value={url} maxLength={500} placeholder="https://x.com/Z0LimitTV/status/…"
                 onChange={(event) => setUrl(event.target.value.split("?")[0].split("#")[0])} />
             </label>
+            <button type="button" className="button button-dark" disabled={busy || !url} onClick={() => change("POST", { url, verifyOnly: true })}>Vérifier le lien</button>
             <button type="submit" className="button button-primary" disabled={busy}>Ajouter au fil</button>
-          </form>
+          </form>}
           <ul className="admin-list">
             {data.posts.map((post) => (
               <li className="admin-subpanel" key={post.tweet_id}>
                 <a href={`https://x.com/Z0LimitTV/status/${post.tweet_id}`}>{post.excerpt || `Publication ${post.tweet_id}`}</a>
                 <div className="admin-actions">
-                  <button className="button button-dark button-compact" type="button" disabled={busy}
+                  {permissions.includes("remove") && <button className="button button-dark button-compact" type="button" disabled={busy}
                     onClick={() => {
                       if (window.confirm("Retirer cette publication du fil Zero Limit TV ?")) change("DELETE", { id: post.tweet_id });
-                    }}>Retirer</button>
+                    }}>Retirer</button>}
                 </div>
               </li>
             ))}

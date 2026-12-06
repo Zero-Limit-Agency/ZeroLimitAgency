@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { setClientAuthCookies, signInClientWithPassword } from "@/lib/auth/client-auth";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientWorkspaceContext } from "@/lib/auth/client-access";
-import { isAdminUser } from "@/lib/auth/admin-access";
+import { productAccess } from "@/lib/auth/product-access";
 
 export async function POST(request) {
   const limited = await checkRateLimit(request, { key: "id-login", limit: 10, windowMs: 60000 });
@@ -15,8 +15,8 @@ export async function POST(request) {
   const result = await signInClientWithPassword({ email, password });
   if (!result.ok || !result.data?.access_token || result.data?.is_demo) return NextResponse.json({ success: false, error: "Email ou mot de passe incorrect." }, { status: 401 });
 
-  let redirectTo = "/admin";
-  if (!(await isAdminUser(result.data.user))) {
+  let { home: redirectTo } = await productAccess(result.data.user);
+  if (!redirectTo) {
     const legacyClient = await getClientWorkspaceContext(result.data.user);
     redirectTo = legacyClient.access?.application_id ? "/espace-client" : "/espace?entree=1";
   }

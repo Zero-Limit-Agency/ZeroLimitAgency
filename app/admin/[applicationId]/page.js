@@ -1,3 +1,5 @@
+import { isUuidLike } from "@/lib/auth/api-guards";
+import { requireOwnerPage } from "@/lib/auth/admin-page";
 import { notFound } from "next/navigation";
 
 import { ApplicationEditor } from "@/components/admin/application-editor";
@@ -43,7 +45,9 @@ function createEmptyCallReport() {
 }
 
 export default async function AdminApplicationPage(props) {
+  await requireOwnerPage();
   const params = await props.params;
+  if (!isUuidLike(params.applicationId)) notFound();
   const adminClient = createSupabaseAdminClient();
   const applicationResult = await adminClient.applications.getById(params.applicationId);
 

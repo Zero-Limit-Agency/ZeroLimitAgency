@@ -21,7 +21,8 @@ const nextConfig = {
           ? SECURITY_HEADERS
           : SECURITY_HEADERS.filter((header) => header.key !== "Strict-Transport-Security")
       },
-      { source: "/:path*", has: [tvHost], headers: tvHeaders }
+      { source: "/:path*", has: [tvHost], headers: tvHeaders },
+      { source: "/preview-tv", headers: tvHeaders }
     ];
   }
 };
