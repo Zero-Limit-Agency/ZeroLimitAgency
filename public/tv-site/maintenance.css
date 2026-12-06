@@ -1,10 +1,4 @@
 @font-face {
-  font-family: Syne;
-  src: url("/tv-site/brand/syne-latin.woff2") format("woff2");
-  font-weight: 400 800;
-  font-display: swap;
-}
-@font-face {
   font-family: Onest;
   src: url("/tv-site/brand/onest-latin.woff2") format("woff2");
   font-weight: 100 900;
@@ -30,7 +24,7 @@ header {
   display: flex;
   align-items: center;
   gap: .75rem;
-  font: 800 1.15rem Syne, sans-serif;
+  font: 800 1.15rem Onest, sans-serif;
 }
 header img { border-radius: .65rem; }
 section {
@@ -44,7 +38,7 @@ section {
 .status, footer { color: #91ddff; }
 h1 {
   margin: .55em 0 .4em;
-  font: 800 clamp(1.38rem, 5.4vw, 4.05rem)/1.02 Syne, sans-serif;
+  font: 800 clamp(1.38rem, 5.4vw, 4.05rem)/1.02 Onest, sans-serif;
   letter-spacing: -.035em;
   text-wrap: balance;
   overflow-wrap: anywhere;
