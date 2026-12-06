@@ -258,3 +258,35 @@
   .zl-current .admin-panel { padding: .9rem; }
   .zl-current .admin-header-actions { justify-content: flex-start; }
 }
+
+.zl-maintenance .maintenance-shell {
+  background: transparent;
+}
+.zl-current .identity-form .identity-password-wrap input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.zl-current .admin-unified-header h1 {
+  max-width: none;
+}
+.zl-current .admin-breadcrumb a {
+  color: #a2dcff;
+}
+.zl-current .button.button-dark,
+.zl-current .admin-header-actions .button {
+  background: #172436;
+  border-color: #3a526e;
+  color: #edf6ff;
+  box-shadow: none;
+}
+.zl-current .button.button-dark:hover,
+.zl-current .admin-header-actions .button:hover {
+  background: #213753;
+  border-color: #55c9ff;
+}
+.zl-current #zero-limit-tv .admin-list {
+  padding: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
