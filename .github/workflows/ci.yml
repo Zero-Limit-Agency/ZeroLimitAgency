@@ -18,8 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_APP_URL: https://zerolimit.agency
-      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
       SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
       RESEND_API_KEY: ci-placeholder
       PUBLIC_CONTACT_EMAIL: contact@zerolimit.agency
