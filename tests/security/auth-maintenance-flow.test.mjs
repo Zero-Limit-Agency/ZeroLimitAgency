@@ -30,6 +30,12 @@ test("production Auth redirects fall back to the trusted Vercel production domai
   assert.equal(resolveAuthRedirectOrigin(environment, "https://evil.example"), "https://z0agency.vercel.app");
 });
 
+test("Agency production can issue confirmation and recovery links without deployment URLs", () => {
+  const environment = { VERCEL_ENV: "production", NODE_ENV: "production" };
+  assert.equal(buildAuthRedirectUrl("/confirmation?next=%2Fespace", environment, "https://evil.example/api/id/signup"), "https://zerolimit.agency/confirmation?next=%2Fespace");
+  assert.equal(buildAuthRedirectUrl("/nouveau-mot-de-passe", environment), "https://zerolimit.agency/nouveau-mot-de-passe");
+});
+
 test("local Auth redirects only accept loopback request origins", () => {
   const environment = { VERCEL_ENV: "development", NEXT_PUBLIC_APP_URL: "https://evil.example", NODE_ENV: "development" };
   assert.equal(resolveAuthRedirectOrigin(environment, "http://localhost:4321/api/id/signup"), "http://localhost:4321");
