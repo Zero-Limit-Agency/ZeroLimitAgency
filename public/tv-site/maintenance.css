@@ -44,7 +44,7 @@ section {
 .status, footer { color: #91ddff; }
 h1 {
   margin: .55em 0 .4em;
-  font: 800 clamp(2.1rem, 6vw, 5.3rem)/1.02 Syne, sans-serif;
+  font: 800 clamp(1.65rem, 6vw, 5.3rem)/1.02 Syne, sans-serif;
   letter-spacing: -.035em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -66,3 +66,10 @@ a {
 a:hover { background: #135aeb; }
 a:focus-visible { outline: 2px solid #55c9ff; outline-offset: 4px; }
 footer { border-top: 1px solid #536a8a66; padding-top: 1rem; }
+
+a span {
+  width: .55rem;
+  height: .55rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
