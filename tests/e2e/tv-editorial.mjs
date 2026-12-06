@@ -192,6 +192,10 @@ async function verifyInChromium(cookie) {
     await page.goto(agency + "/preview-tv");
     await page.getByText("Une publication de test & de vérification").waitFor();
     await page.goto(tv + "/");
+    await page.getByRole("img", { name: "Rejoignez le canal Zero Limit TV sur X" }).waitFor();
+    assert.equal(await page.locator(".banner-track img").count(), 1);
+    assert.equal(await page.locator(".slide-controls").isVisible(), false);
+
     assert.equal(await page.locator("link[rel=manifest]").getAttribute("href"), "/tv-site/manifest.webmanifest?v=3");
     await page.getByText("Une publication de test & de vérification").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
