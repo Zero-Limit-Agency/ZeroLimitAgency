@@ -44,7 +44,7 @@ section {
 .status, footer { color: #91ddff; }
 h1 {
   margin: .55em 0 .4em;
-  font: 800 clamp(1.65rem, 6vw, 5.3rem)/1.02 Syne, sans-serif;
+  font: 800 clamp(1.38rem, 5.4vw, 4.05rem)/1.02 Syne, sans-serif;
   letter-spacing: -.035em;
   text-wrap: balance;
   overflow-wrap: anywhere;
