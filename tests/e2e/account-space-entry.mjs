@@ -199,19 +199,23 @@ try {
     try { if ((await fetch(`http://localhost:${port}/connexion`)).ok) break; } catch {}
     await new Promise(resolve => setTimeout(resolve, 500));
   }
-  reset();
+  reset({ completed: false });
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   await context.addCookies([{ name: 'zla_client_access_token', value: 'fixture-access', url: origin, httpOnly: true }]);
   const page = await context.newPage(); page.setDefaultTimeout(15000);
   await page.goto(`${origin}/espace`);
-  await page.getByRole('status').filter({ hasText: 'L’activation de nouveaux Spaces' }).waitFor();
+  await page.getByRole('heading', { name: 'Votre espace se prépare.' }).waitFor();
+  await page.goto(`${origin}/identite/onboarding`);
+  await page.getByRole('heading', { name: 'Votre espace se prépare.' }).waitFor();
+  assert.equal(await page.locator('input[name=intent]').count(), 0);
   await page.goto(`${origin}/espace/preparation/creator`);
-  await page.getByRole('status').filter({ hasText: 'L’activation de nouveaux Spaces' }).waitFor();
+  await page.getByRole('heading', { name: 'Votre espace se prépare.' }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Vérifier avant de créer' }).count(), 0);
   const deniedActivation = await context.request.post(`${origin}/api/spaces/provision`, { headers: { origin }, data: { kind: 'creator' } });
   assert.equal(deniedActivation.status(), 503);
   assert.match((await deniedActivation.json()).error, /Service temporairement indisponible/);
   assert.equal(state.spaces.length, 0);
+  state.profile.onboarding_completed_at = new Date().toISOString();
   state.spaces = [creator()];
   await page.goto(`${origin}/espace?entree=1`);
   await page.waitForURL(`${origin}/espace/creator-a`);
