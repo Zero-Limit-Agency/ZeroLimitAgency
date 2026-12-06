@@ -1,6 +1,6 @@
 import { requireTvApiSession } from "@/lib/auth/api-guards";
 import { loadTvEmbed, loadTvPostMetadata, parseTvPostLink } from "@/lib/tv-post";
-import { getTvMaintenance, listTvPosts, editTv } from "@/lib/tv-store";
+import { getTvMaintenance, listTvPosts, editTv, TvMigrationRequiredError } from "@/lib/tv-store";
 
 const fail = (error, status) => Response.json({ success: false, error }, { status });
 
@@ -26,6 +26,7 @@ export async function PATCH(request) {
     return Response.json({ success: true, maintenance: data.enabled });
   } catch (error) {
     console.error("[admin-tv] maintenance failed", error.message);
+    if (error instanceof TvMigrationRequiredError) return fail(error.message, 503);
     return fail("Impossible d’enregistrer le mode maintenance TV.", 503);
   }
 }
@@ -50,6 +51,7 @@ export async function POST(request) {
     return Response.json({ success: true, event, post: record });
   } catch (error) {
     console.error("[admin-tv] publish failed", error.message);
+    if (error instanceof TvMigrationRequiredError) return fail(error.message, 503);
     return fail("Impossible d’enregistrer cette publication.", 503);
   }
 }
@@ -66,6 +68,7 @@ export async function DELETE(request) {
     return Response.json({ success: true });
   } catch (error) {
     console.error("[admin-tv] removal failed", error.message);
+    if (error instanceof TvMigrationRequiredError) return fail(error.message, 503);
     return fail("Impossible de retirer cette publication.", 503);
   }
 }

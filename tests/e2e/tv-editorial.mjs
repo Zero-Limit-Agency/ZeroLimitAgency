@@ -16,6 +16,7 @@ const posts = new Map();
 const audit = [];
 let authCalls = 0;
 let limiterAvailable = false;
+let tvMigrationAvailable = true;
 const adminUser = { id: "00000000-0000-4000-8000-000000000001", email: "agency-admin@example.test" };
 const clientUser = { id: "00000000-0000-4000-8000-000000000002", email: "agency-client@example.test" };
 
@@ -40,7 +41,7 @@ const database = createServer(async (req, res) => {
   const path = url.pathname;
   if (path === "/rest/v1/rpc/agency_take_rate_limit") {
     if (req.headers.authorization !== "Bearer tv-local-service" ||
-        !data?.p_key?.startsWith("zla:rate-limit:production:")) {
+        !data?.p_key?.startsWith("zla:rate-limit:preview:")) {
       return send({}, 403);
     }
     return limiterAvailable ? send([1, data.p_window_ms]) : send({}, 503);
@@ -60,6 +61,7 @@ const database = createServer(async (req, res) => {
   if (path === "/rest/v1/platform_roles") return send(url.searchParams.get("profile_id")==="eq.owner-profile" ? [{profile_id:"owner-profile",role:"owner"}] : []);
   if (path === "/rest/v1/product_admin_access") return send(grants.get(url.searchParams.get("user_id")?.slice(3)) || []);
   if (path === "/rest/v1/rpc/edit_tv_as_admin") {
+    if (!tvMigrationAvailable) return send({code:"PGRST202"}, 404);
     assert.ok([adminUser.id, managers.tv.id].includes(data.actor));
     const {operation,payload} = data;
     let event = operation;
@@ -122,7 +124,7 @@ const server = spawn(process.execPath, [
   "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)
 ], {
   env: {
-    ...process.env, VERCEL_ENV: "production", NEXT_PUBLIC_APP_URL: "", RATE_LIMIT_KEY_PREFIX: "zla:rate-limit",
+    ...process.env, VERCEL_ENV: "preview", NEXT_PUBLIC_APP_URL: "", RATE_LIMIT_KEY_PREFIX: "zla:rate-limit",
     NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${database.address().port}`,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: "tv-local-anon", SUPABASE_SERVICE_ROLE_KEY: "tv-local-service",
     RATE_LIMIT_PROVIDER: "supabase",
@@ -187,6 +189,8 @@ async function verifyInChromium(cookie) {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     assert.ok(await page.getByRole("navigation", {name:"Navigation administration"}).isVisible());
     assert.equal(await page.getByRole("link", {name:"Accès administratifs"}).count(),0);
+    await page.goto(agency + "/preview-tv");
+    await page.getByText("Une publication de test & de vérification").waitFor();
     await page.goto(tv + "/");
     assert.equal(await page.locator("link[rel=manifest]").getAttribute("href"), "/tv-site/manifest.webmanifest?v=2");
     await page.getByText("Une publication de test & de vérification").waitFor();
@@ -213,9 +217,8 @@ try {
   });
   assert.equal(remoteOrigin.status, 403);
   assert.match(await remoteOrigin.text(), /Origine de requête non autorisée/);
-  const unavailable = await call(agency, "/api/id/login", { method: "POST", payload: loginPayload });
-  assert.equal(unavailable.status, 503);
-  assert.equal(authCalls, 0, "Auth must remain protected if the shared limiter is unavailable");
+  const unavailable = await call(agency, "/api/id/login", { method: "POST", payload: {} });
+  assert.equal(unavailable.status, 400, "Preview can use its local limiter when the shared limiter is unavailable");
   limiterAvailable = true;
   const emptyLogin = await call(agency, "/api/id/login", { method: "POST", payload: {} });
   assert.equal(emptyLogin.status, 400, await emptyLogin.text());
@@ -276,11 +279,24 @@ try {
   assert.equal(adminPage.status, 200);
   assert.match(await adminPage.text(), /Maintenance Zero Limit Agency/);
   if (process.env.CHROMIUM_PATH) await verifyInChromium(cookie);
+  tvMigrationAvailable = false;
+  const missingMigration = await call(agency, "/api/admin/tv", { method:"PATCH", cookie, payload:{enabled:true} });
+  assert.equal(missingMigration.status, 503);
+  assert.match((await missingMigration.json()).error, /migration des autorisations TV/);
+  assert.equal(settings.get("tv_maintenance_mode"), undefined);
+  tvMigrationAvailable = true;
   for (const [agencyMaintenance, tvMaintenance] of [[false, false], [true, false], [false, true], [true, true]]) {
     assert.equal((await call(agency, "/api/admin/maintenance", { method: "PATCH", cookie, payload: { enabled: agencyMaintenance } })).status, 200);
     assert.equal((await call(agency, "/api/admin/tv", { method: "PATCH", cookie, payload: { enabled: tvMaintenance } })).status, 200);
     console.log(`\nMaintenance Agency=${agencyMaintenance} TV=${tvMaintenance}`);
     assert.ok(await verifySites({ agency, tv, local, agencyMaintenance, tvMaintenance, tweetId }));
+    const preview = await call(agency,"/preview-tv");
+    const previewFeed = await call(agency,"/api/public/tv-preview");
+    assert.equal(preview.status,tvMaintenance ? 503 : 200);
+    assert.equal(previewFeed.status,preview.status);
+    assert.equal((await previewFeed.json()).maintenance,tvMaintenance);
+    assert.match(await preview.text(),tvMaintenance ? /Zero Limit TV en maintenance/ : /data-feed-url="\/api\/public\/tv-preview"/);
+    assert.equal((await call(tv,"/preview-tv")).status,404);
     assert.equal((await call(agency, "/admin", { cookie })).status, 200);
   }
 

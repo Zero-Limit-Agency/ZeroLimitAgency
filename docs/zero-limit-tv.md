@@ -13,6 +13,10 @@ Les vignettes cliquables et le nombre de mentions J’aime viennent de l’API o
 
 Les réglages peuvent être combinés librement. L’administration reste accessible depuis Agency.
 
+## Prévisualisation Vercel
+
+Utiliser le même hôte Preview pour la connexion (`/connexion`) et le fil TV (`/preview-tv`). La seconde route répond uniquement sur un déploiement Preview. Elle lit le fil et la maintenance de la base configurée pour ce déploiement. Une bascule depuis l’administration nécessite une base qui possède la migration des accès produit. Pour la tester sans frais ni effet sur le site en ligne, lancer la suite locale avec ses données isolées.
+
 ## Livraison
 
 Le code source TV se trouve dans `nfr33z3r/ZeroLimitAI`, sous `sites/tv`. Agency embarque la version publique indiquée dans `tv-runtime/source.json` et la sert uniquement à l’entrée du sous-domaine TV. Les deux domaines sont rattachés au projet Vercel `z0agency`. Le prochain déploiement Agency prendra en charge le routage TV.

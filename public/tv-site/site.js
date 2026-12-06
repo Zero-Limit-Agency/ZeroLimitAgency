@@ -347,7 +347,7 @@ for (const breakpoint of [phone, tablet]) breakpoint.addEventListener("change", 
 
 async function loadFeed() {
   try {
-    const response = await fetch("/api/public/tv", { cache: "no-store" });
+    const response = await fetch(document.body.dataset.feedUrl || "/api/public/tv", { cache: "no-store" });
     if (!response.ok) throw new Error("unavailable");
     const feed = await response.json();
     posts = feed.posts || [];
