@@ -5,6 +5,9 @@ const copy = {
     feed: "Le fil",
     join: "Rejoindre notre canal X",
     feature: "À la une",
+    videoTitle: "Le jeu change.",
+    videoDescription: "Décrypte l’actualité Fortnite avec Zero Limit TV. Les annonces, les temps forts et la scène compétitive, au même endroit.",
+    videoCta: "Explorer le fil",
     title: "Fortnite au centre.",
     subtitle: "La communauté autour.",
     deck: "Actualités, temps forts et échanges. Retrouvez l’essentiel avec Zero Limit TV.",
@@ -30,6 +33,9 @@ const copy = {
     feed: "The feed",
     join: "Join our X channel",
     feature: "Featured",
+    videoTitle: "Game on.",
+    videoDescription: "Follow Fortnite news with Zero Limit TV. Announcements, highlights and competitive play in one place.",
+    videoCta: "Explore the feed",
     title: "Fortnite at the centre.",
     subtitle: "Community all around.",
     deck: "News, highlights and conversations. Get the latest from Zero Limit TV.",
@@ -73,6 +79,7 @@ const slides = () => brand.slides.length ? brand.slides : [{ fr: copy.fr, en: co
 function renderSlide() {
   const current = slides()[slide];
   const banner = document.querySelector(".banner");
+  if (!banner) return;
   const artwork = Boolean(current.image);
   banner.classList.toggle("banner-with-artwork", artwork);
   for (const selector of [".lead", ".topics"]) banner.querySelector(selector).hidden = artwork;
@@ -138,7 +145,7 @@ function translate() {
       String(button.dataset.lang === language),
     );
   });
-  document.querySelector(".slide-dots").setAttribute("aria-label", language === "fr" ? "Bannières" : "Banners");
+  document.querySelector(".slide-dots")?.setAttribute("aria-label", language === "fr" ? "Bannières" : "Banners");
   renderSlide();
 }
 
@@ -171,7 +178,7 @@ document.querySelectorAll("[data-lang]").forEach((button) => {
 
 function restartSlides() {
   clearInterval(slideTimer);
-  if (slides().length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!document.querySelector(".banner") || slides().length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   slideTimer = setInterval(() => {
     const banner = document.querySelector(".banner");
     if (document.hidden || banner.matches(":hover, :focus-within")) return;
