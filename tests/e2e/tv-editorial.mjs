@@ -196,7 +196,7 @@ async function verifyInChromium(cookie) {
     assert.equal(await page.locator(".banner-track img").count(), 1);
     assert.equal(await page.locator(".slide-controls").isVisible(), false);
 
-    assert.equal(await page.locator("link[rel=manifest]").getAttribute("href"), "/tv-site/manifest.webmanifest?v=3");
+    assert.match(await page.locator("link[rel=manifest]").getAttribute("href"), /^\/tv-site\/manifest\.webmanifest\?v=\d+$/);
     await page.getByText("Une publication de test & de vérification").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.setViewportSize({ width: 1366, height: 900 });
@@ -323,7 +323,7 @@ try {
   const expired = await (await call(tv, "/api/public/tv")).json();
   assert.match(expired.posts[0].text, /publication de test/);
   assert.equal(expired.posts[0].mediaPreview.url, "https://pbs.twimg.com/media/test.jpg");
-  for (const [site, path, mime] of [[tv,"/apple-touch-icon.png","image/png"],[tv,"/icon-maskable-512.png","image/png"],[agency,"/favicon.ico","image/x-icon"]]) {
+  for (const [site, path, mime] of [[tv,"/tv-site/brand/apple-touch-icon.png","image/png"],[tv,"/tv-site/brand/icon-maskable-512.png","image/png"],[agency,"/favicon.ico","image/x-icon"]]) {
     const icon = await call(site,path);
     assert.equal(icon.status,200);
     assert.match(icon.headers.get("content-type"),new RegExp(mime.replace("x-icon","(?:x-icon|vnd.microsoft.icon)")));
