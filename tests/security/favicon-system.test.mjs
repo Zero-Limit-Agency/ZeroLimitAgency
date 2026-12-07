@@ -28,7 +28,7 @@ test("all referenced favicon and app icon assets exist in public", async () => {
 });
 
 test("root metadata references the explicit public icon system", () => {
-  assert.match(layout, /manifest:\s*"\/manifest\.webmanifest\?v=3"/);
+  assert.match(layout, /manifest:\s*"\/manifest\.webmanifest\?v=\d+"/);
   assert.match(layout, /\/favicon\.svg/);
   assert.match(layout, /\/favicon-48x48\.png/);
   assert.match(layout, /\/favicon-32x32\.png/);

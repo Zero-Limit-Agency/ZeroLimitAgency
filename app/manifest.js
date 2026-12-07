@@ -10,37 +10,37 @@ export default function manifest() {
     theme_color: "#004CE6",
     icons: [
       {
-        src: "/icon-192.png?v=2",
+        src: "/icon-192.png?v=5",
         sizes: "192x192",
         type: "image/png",
         purpose: "any"
       },
       {
-        src: "/icon-512.png?v=2",
+        src: "/icon-512.png?v=5",
         sizes: "512x512",
         type: "image/png",
         purpose: "any"
       },
       {
-        src: "/icon-1024.png?v=2",
+        src: "/icon-1024.png?v=5",
         sizes: "1024x1024",
         type: "image/png",
         purpose: "any"
       },
       {
-        src: "/icon-maskable-192.png?v=2",
+        src: "/icon-maskable-192.png?v=5",
         sizes: "192x192",
         type: "image/png",
         purpose: "maskable"
       },
       {
-        src: "/icon-maskable-512.png?v=2",
+        src: "/icon-maskable-512.png?v=5",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable"
       },
       {
-        src: "/icon-maskable-1024.png?v=2",
+        src: "/icon-maskable-1024.png?v=5",
         sizes: "1024x1024",
         type: "image/png",
         purpose: "maskable"
