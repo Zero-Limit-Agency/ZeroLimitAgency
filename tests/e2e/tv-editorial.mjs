@@ -189,6 +189,16 @@ async function verifyInChromium(cookie) {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     assert.ok(await page.getByRole("navigation", {name:"Navigation administration"}).isVisible());
     assert.equal(await page.getByRole("link", {name:"Accès administratifs"}).count(),0);
+    for (const width of [390, 1366]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [site, link] of [[agency, "Retour à l’accueil"], [tv, "Retour au fil TV"]]) {
+        const response = await page.goto(site + "/page-introuvable");
+        assert.equal(response.status(), 404);
+        await page.getByRole("heading", { name: "Page introuvable." }).waitFor();
+        assert.equal(await page.getByRole("link", { name: link }).getAttribute("href"), "/");
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      }
+    }
     await page.goto(agency + "/preview-tv");
     await page.getByText("Une publication de test & de vérification").waitFor();
     await page.goto(tv + "/");
