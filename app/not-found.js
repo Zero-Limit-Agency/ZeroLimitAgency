@@ -1,26 +1,30 @@
-import { Badge, Button } from "@/components/marketing/ui";
-import { MarketingShell } from "@/components/marketing/marketing-shell";
-import { PublicFooter, PublicNavbar } from "@/components/marketing/public-chrome";
-import "@/components/marketing/marketing.css";
+import { Icon } from "@/components/marketing/icons";
+import { BrandMark } from "@/components/zero-limit-brand";
+import "@/components/zero-limit-brand.css";
 
 export const metadata = {
-  title: "Page introuvable | Zero Limit Agency",
+  title: "Page introuvable | Zero Limit",
   robots: { index: false, follow: false }
 };
 
 export default function NotFound() {
   return (
-    <MarketingShell className="status-page"><a className="zl-skip" href="#main">Aller au contenu</a><PublicNavbar /><main className="error-page-shell" id="main">
-      <div className="error-page-mark" aria-hidden="true">404</div>
-      <section className="error-page-content" aria-labelledby="error-page-title">
-        <Badge>404</Badge>
-        <h1 id="error-page-title">Cette page n’existe pas.</h1>
-        <p>
-          Le lien demandé n&apos;existe pas ou n&apos;est plus disponible. Retournez sur le site Zero Limit Agency pour
-          continuer votre navigation.
-        </p>
-        <div className="zl-actions"><Button href="/">Retour à l’accueil</Button><Button variant="secondary" href="/#contact">Nous contacter</Button></div>
-      </section>
-    </main><PublicFooter minimal /></MarketingShell>
+    <main className="zl-current zl-maintenance zl-not-found">
+      <div className="maintenance-shell">
+        <header><BrandMark /></header>
+        <section aria-labelledby="not-found-title">
+          <div className="zl-not-found-copy">
+            <h1 id="not-found-title">Page introuvable.</h1>
+            <p className="zl-message">Vérifiez l’adresse ou revenez à l’accueil pour continuer.</p>
+            <div className="zl-not-found-actions">
+              <a className="button button-primary" href="/">Retour à l’accueil <Icon name="arrow" size={18} /></a>
+              <a href="mailto:contact@zerolimit.agency">Nous contacter</a>
+            </div>
+          </div>
+          <p className="zl-not-found-code" aria-label="Erreur 404">404</p>
+        </section>
+        <footer>Beyond Every Limit</footer>
+      </div>
+    </main>
   );
 }

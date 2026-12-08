@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { hasTrustedMutationOrigin } from "@/lib/security/csrf-origin";
+import { tvNotFound } from "@/lib/tv-not-found";
 import { isTvHost } from "@/lib/tv-host";
 
 const TV_INSTALL_ASSETS = new Set([
@@ -37,7 +38,8 @@ export function middleware(request) {
       return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
     if (path === "/" || path === "/api/public/tv" || path.startsWith("/tv-site/") || TV_INSTALL_ASSETS.has(path)) return NextResponse.next();
-    return new NextResponse(null, { status: 404 });
+    if (path === "/api" || path.startsWith("/api/")) return new NextResponse(null, { status: 404 });
+    return tvNotFound({ head: request.method === "HEAD" });
   }
 
   if (requiresBrowserOriginCheck(request) && !isSameOrigin(request)) {
