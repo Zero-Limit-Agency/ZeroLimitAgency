@@ -3,14 +3,23 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { isPublic, parseArticle, validateArticle, toc } from "../../lib/content/parse.js";
 
-const files = ["fr", "en"].flatMap((l) => readdirSync(`content/articles/${l}`).map((f) => `content/articles/${l}/${f}`));
-const articles = files.map((f) => ({ f, a: parseArticle(readFileSync(f, "utf8")) }));
+const listDir = (root) => ["fr", "en"].flatMap((l) => {
+  const walk = (d) => { try { return readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".md") && e.name !== "README.md" ? [`${d}/${e.name}`] : []); } catch { return []; } };
+  return walk(`${root}/${l}`);
+});
+// Corpus RÉEL du dépôt public : uniquement des articles publiés et relus (les brouillons vivent dans le dépôt privé).
+const realFiles = listDir("content/articles");
+const real = realFiles.map((f) => ({ f, a: parseArticle(readFileSync(f, "utf8")) }));
+// Fixtures synthétiques : cas de test.
+const fixtures = listDir("tests/fixtures/content").map((f) => ({ f, a: parseArticle(readFileSync(f, "utf8")) }));
+const articles = fixtures;
 
-test("the corpus parses, validates, and NOTHING is public before human validation", () => {
-  assert.ok(articles.length >= 20);
-  for (const { f, a } of articles) assert.deepEqual(validateArticle(a), [], f);
-  assert.equal(articles.filter(({ a }) => isPublic(a)).length, 0, "aucun brouillon ne doit être public");
-  assert.ok(articles.every(({ a }) => a.status === "draft" && a.aiAssisted));
+test("le dépôt public ne contient AUCUN brouillon ; tout article présent est valide, publié et relu", () => {
+  for (const { f, a } of real) {
+    assert.deepEqual(validateArticle(a), [], f);
+    assert.equal(a.status, "published", `${f} : un brouillon ne doit jamais être stocké dans le dépôt public`);
+    assert.ok(a.reviewer && a.verified && a.published, f);
+  }
 });
 test("slugs are unique per language and internal links resolve", () => {
   const keys = new Set(articles.map(({ a }) => a.lang + "/" + a.slug));

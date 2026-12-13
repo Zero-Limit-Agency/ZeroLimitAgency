@@ -21,9 +21,10 @@ Catégories, recherche, articles liés (pilier/catégorie), sommaire, fil d'Aria
 ## Limites
 Pas de planification automatique (champ `published` = date minimale d'affichage au rendu), pas d'interface d'édition web (édition par fichier). Si le volume le justifie, migrer vers le modèle base de données du dépôt AI.
 
-## Source de vérité unique (13/12/2026 — proposition à valider)
-- **Un article = un propriétaire éditorial** (champ `brand`) et **une source de vérité** : le fichier Markdown du dépôt du site principal pour les articles de marque **et** pour les guides publics destinés à `zerolimit.agency/ressources/[slug]` (URL canonique durable, une par langue ; les versions FR/EN se relient par `group_key`/hreflang).
-- Les 23 copies de `content/articles/*` dans le dépôt Zero Limit AI (`content/articles/`) et ici ont été **copiées** à un instant donné : à partir de maintenant, ici = source de vérité ; la copie AI ne doit plus évoluer sans synchronisation (risque de divergence signalé).
-- Le système éditorial AI (`desk.articles`, `/espace/editorial`, rôles `editorial.write|review|publish`) est conservé comme **interface de rédaction/validation** possible : il exporterait un fichier Markdown validé (jamais de publication directe) via PR vers le dépôt du site. Alternative : ne l'utiliser que pour le contenu propre au produit AI.
-- Publication : statut `published` + relecteur nommé + date de vérification + sources, par commit relu. Retrait : statut `archived` (410 si définitif). Les brouillons TV vivent dans `content/articles/*/tv-*` avec destination `tv` ; ils ne sont servis nulle part tant que le runtime TV n'est pas modifié (autorisation requise).
-- Décision à prendre par le fondateur : domaine/chemin canonique (`/ressources`), qui rédige/relit, et sort ou non du système AI pour les articles de marque.
+## Source de vérité unique (décision du fondateur, 13/12/2026 — remplace la proposition précédente)
+- **Articles gérés uniquement dans GitHub** (Markdown), aucun CMS. Flux : idée du fondateur → ChatGPT recherche et rédige → le fondateur valide → un agent intègre le fichier → vérifications automatiques → publication après autorisation.
+- **Source de vérité privée** : `content/articles/` du dépôt privé `nfr33z3r/ZeroLimitAI` (brouillons confidentiels inclus). Ce dépôt public **ne contient que des articles publiés et relus** ; ils y sont copiés par `npm run content:export -- --to ../zerolimitagency` (côté dépôt privé), qui refuse tout brouillon. Un test (`content-articles.test.mjs`) échoue si un brouillon est présent ici.
+- Les 23 brouillons copiés ici précédemment ont été **retirés** (ils restent dans l'historique Git de la branche, sans contenu confidentiel ; l'historique n'est pas réécrit).
+- Le site génère liste, pages, sitemap, RSS, JSON-LD et hreflang à partir des fichiers publiés ; URL canonique durable `/ressources/<slug>` (FR) et `/en/resources/<slug>` (EN).
+- L'éditeur interne de Zero Limit AI (`desk.articles`) est isolé derrière `ZL_EDITORIAL_UI` (désactivé), voir `docs/editorial-github.md` du dépôt privé.
+- Décisions restantes : domaine canonique, rédacteurs/relecteurs nommés, autorisation de publication.
