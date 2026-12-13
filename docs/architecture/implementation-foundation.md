@@ -56,7 +56,7 @@ Tout nouveau texte d’interface réutilisable doit provenir d’un dictionnaire
 - Aucun schéma, client, secret ou environnement Supabase n’est modifié ; aucune migration locale ou distante n’est exécutée.
 - Les chaînes françaises historiques ne sont pas migrées en masse.
 - Aucun choix définitif de bibliothèque UI ou i18n n’est fait. Les dépendances UI restent actuellement React et le CSS natif ; aucune nouvelle dépendance n’est nécessaire.
-- Zero Limit TV et Zero Limit Talents restent hors périmètre.
+- Zero Limit TV et les autres projets restent hors périmètre.
 
 ## Risques et dette observés
 

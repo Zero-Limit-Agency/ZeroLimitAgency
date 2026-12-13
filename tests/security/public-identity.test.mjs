@@ -23,11 +23,11 @@ test("les liens officiels utilisent les identifiants exacts", async () => {
   assert.deepEqual(PRODUCTS.map((p) => p.slug), ["ai", "tv"]);
 });
 
-test("aucune stratégie Talents ni carte produit Talents dans le site public", async () => {
+test("aucun projet non annoncé ni carte produit hors périmètre dans le site public", async () => {
   const { SITE, PRODUCTS, NAV } = await import("../../lib/site/content.js");
   const blob = JSON.stringify({ SITE, PRODUCTS, NAV });
   assert.doesNotMatch(blob, /talent/i);
-  for (const f of PUBLIC_FILES) assert.doesNotMatch(read(f), /Talents?\b/i, `${f} évoque Talents`);
+  for (const f of PUBLIC_FILES) assert.doesNotMatch(read(f), /Talents?\b/i, `${f} évoque un projet non annoncé`);
 });
 
 test("NOW eSport n'est pas présenté comme une composante de Zero Limit", () => {
