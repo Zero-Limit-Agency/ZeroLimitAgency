@@ -20,3 +20,10 @@ Catégories, recherche, articles liés (pilier/catégorie), sommaire, fil d'Aria
 
 ## Limites
 Pas de planification automatique (champ `published` = date minimale d'affichage au rendu), pas d'interface d'édition web (édition par fichier). Si le volume le justifie, migrer vers le modèle base de données du dépôt AI.
+
+## Source de vérité unique (13/12/2026 — proposition à valider)
+- **Un article = un propriétaire éditorial** (champ `brand`) et **une source de vérité** : le fichier Markdown du dépôt du site principal pour les articles de marque **et** pour les guides publics destinés à `zerolimit.agency/ressources/[slug]` (URL canonique durable, une par langue ; les versions FR/EN se relient par `group_key`/hreflang).
+- Les 23 copies de `content/articles/*` dans le dépôt Zero Limit AI (`content/articles/`) et ici ont été **copiées** à un instant donné : à partir de maintenant, ici = source de vérité ; la copie AI ne doit plus évoluer sans synchronisation (risque de divergence signalé).
+- Le système éditorial AI (`desk.articles`, `/espace/editorial`, rôles `editorial.write|review|publish`) est conservé comme **interface de rédaction/validation** possible : il exporterait un fichier Markdown validé (jamais de publication directe) via PR vers le dépôt du site. Alternative : ne l'utiliser que pour le contenu propre au produit AI.
+- Publication : statut `published` + relecteur nommé + date de vérification + sources, par commit relu. Retrait : statut `archived` (410 si définitif). Les brouillons TV vivent dans `content/articles/*/tv-*` avec destination `tv` ; ils ne sont servis nulle part tant que le runtime TV n'est pas modifié (autorisation requise).
+- Décision à prendre par le fondateur : domaine/chemin canonique (`/ressources`), qui rédige/relit, et sort ou non du système AI pour les articles de marque.
