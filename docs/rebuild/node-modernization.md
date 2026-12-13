@@ -10,6 +10,7 @@ Calendrier officiel (nodejs/Release `schedule.json`) : Node 20 fin de vie 30/04/
 | Zero-Limit-Agency/discord-bot | public | historique / à confirmer (dernier push 05/11/2026) | discord.js 14, npm | aucune contrainte (`engines`, `.nvmrc`, CI absents) | aucune | non mesuré | Branding « Zero Limit Agency » dans package.json/README ; accès en lecture seule : **non modifié**. Proposé : `engines >=24`, `.nvmrc 24`, renommage de l'auteur, après décision sur son avenir |
 | Zero-Limit-Agency/Synaptic | privé | mémoire stratégique (Markdown) | aucun | sans objet | — | — | lecture seule |
 | nfr33z3r/codex-weekly-maintenance | public | outillage personnel | non inspecté (accès non ouvert) | — | — | — | hors périmètre |
-| nfr33z3r/nowesport | privé | projet indépendant | — | — | — | — | **hors périmètre, non inspecté** |
 
 Avant/après npm audit (production) : Agency 0 → 0 ; AI 0 → 0. Zéro alerte ne prouve pas l'absence de risque (voir `docs/security`).
+
+Les projets indépendants du fondateur ne font pas partie de cet inventaire et n'ont pas été inspectés.
