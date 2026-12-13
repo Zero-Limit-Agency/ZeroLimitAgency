@@ -12,7 +12,6 @@ pillar: community-management-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: reporting, modèle, social media, sponsoring, methode-originale
 ---
 **Objectif.** Un rapport mensuel d’une à deux pages qu’un sponsor ou un dirigeant comprend sans explication orale.

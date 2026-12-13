@@ -12,7 +12,6 @@ pillar: management-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: évaluation joueur, fortnite, scouting, statistiques, methode-originale
 ---
 **Réponse directe.** Pour évaluer un joueur sérieusement, comparez des relevés de **même périmètre et de même période**, vérifiez la **taille de l’échantillon**, lisez les indicateurs **ensemble** (jamais un seul), puis ajoutez le contexte non chiffré. Cette méthode est une proposition de travail, pas une norme officielle.

@@ -11,7 +11,6 @@ category: Community management
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: community management, réseaux sociaux, reporting, esport, methode-originale
 ---
 **En bref.** Le community management esport repose sur trois piliers : une **ligne éditoriale** cohérente, un **suivi** de métriques comparables et un **reporting** honnête pour les partenaires.

@@ -12,7 +12,6 @@ pillar: management-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: scouting, recrutement, processus, methode-originale
 ---
 **Idée centrale.** Le scouting n’est pas une liste de pseudonymes : c’est un **processus** avec des critères, un historique et des décisions tracées.

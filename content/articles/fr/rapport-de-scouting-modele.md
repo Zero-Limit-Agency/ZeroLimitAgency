@@ -12,7 +12,6 @@ pillar: management-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: rapport, scouting, modèle, document, methode-originale
 ---
 **À quoi sert un rapport ?** À permettre une décision en moins de cinq minutes de lecture, avec la possibilité de remonter aux sources.

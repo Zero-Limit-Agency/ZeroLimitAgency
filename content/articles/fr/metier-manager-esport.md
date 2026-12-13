@@ -12,7 +12,6 @@ pillar: management-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: manager esport, métier, missions, methode-originale
 ---
 **Définition.** Un manager esport coordonne l’organisation sportive et administrative d’une équipe ou d’un portefeuille de joueurs : recrutement, planification, relations avec les partenaires et suivi des résultats. Le périmètre varie fortement selon la structure ; il n’existe pas de définition unique.

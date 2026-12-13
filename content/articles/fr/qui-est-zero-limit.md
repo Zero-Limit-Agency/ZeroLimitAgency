@@ -11,7 +11,6 @@ category: Marque
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: zero limit, mission, produits, marque
 ---
 **Zero Limit** est une organisation qui construit des produits technologiques et éditoriaux pour l’écosystème esport. Nous commençons par **Fortnite** et l’**Europe**, avec une ambition internationale. Notre signature : *Beyond Every Limit*.

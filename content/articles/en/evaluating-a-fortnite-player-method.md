@@ -11,7 +11,6 @@ category: Esports management
 author: Zero Limit team
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: player evaluation, fortnite, scouting, statistics, methode-originale
 ---
 **Direct answer.** To evaluate a player seriously, compare records with the **same scope and period**, check the **sample size**, read indicators **together** (never one alone), then add non-numerical context. This is a working method, not an official standard.

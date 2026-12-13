@@ -11,7 +11,6 @@ category: Marque
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: technologie, ia, architecture, confiance
 ---
 Cet article décrit la **conception** de Zero Limit AI telle qu’elle existe en développement. Il ne décrit pas des performances mesurées en production : le produit n’est pas encore ouvert au public.

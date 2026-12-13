@@ -11,7 +11,6 @@ category: Brand
 author: Zero Limit team
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: zero limit, mission, products, brand
 ---
 **Zero Limit** is an organisation building technology and editorial products for the esports ecosystem. We start with **Fortnite** and **Europe**, with an international ambition. Our signature: *Beyond Every Limit*.

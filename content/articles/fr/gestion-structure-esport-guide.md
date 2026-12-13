@@ -11,7 +11,6 @@ category: Gestion de structure
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: structure esport, gestion, budget, trésorerie, methode-originale
 ---
 **En bref.** Une structure esport tient quand ses dirigeants savent **combien de temps elle peut fonctionner**, **ce que rapportent ses partenariats** et **qui décide de quoi**. Cet article donne la carte ; les calculs sont détaillés dans deux guides dédiés.

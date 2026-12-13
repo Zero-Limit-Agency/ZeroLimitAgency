@@ -11,7 +11,6 @@ category: Management esport
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: management esport, manager, agent, recrutement, methode-originale
 ---
 **En bref.** Le management esport consiste à prendre des décisions de recrutement et de carrière avec des informations comparables, datées et sourcées. Ce guide pose le cadre ; chaque étape a son article détaillé.

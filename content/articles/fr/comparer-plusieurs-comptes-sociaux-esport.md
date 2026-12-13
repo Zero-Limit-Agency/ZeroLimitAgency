@@ -12,7 +12,6 @@ pillar: community-management-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: multi-comptes, comparaison, analytics, methode-originale
 ---
 **Règle d’or.** Comparez des **évolutions sur une période commune**, pas des valeurs brutes de plateformes différentes.

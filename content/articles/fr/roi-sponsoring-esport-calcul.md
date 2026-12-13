@@ -12,7 +12,6 @@ pillar: gestion-structure-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: sponsoring, roi, partenariat, calcul, methode-originale
 ---
 **Formule de base.** ROI = (valeur obtenue − coût) ÷ coût. La difficulté n’est pas la formule : c’est de **définir honnêtement la valeur obtenue**.

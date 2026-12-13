@@ -12,7 +12,6 @@ pillar: ia-et-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: sources, vérification, citations, methode-originale
 ---
 **Principe.** Traitez toute réponse d’IA comme un brouillon documenté : elle devient exploitable quand chaque élément important renvoie à une source que vous pouvez ouvrir.

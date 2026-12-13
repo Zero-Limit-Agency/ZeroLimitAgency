@@ -12,7 +12,6 @@ pillar: gestion-structure-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: trésorerie, runway, budget, structure, methode-originale
 ---
 **Définition.** Le *runway* est le nombre de mois pendant lesquels la structure peut financer son fonctionnement avec sa trésorerie disponible, au rythme actuel de dépenses nettes.

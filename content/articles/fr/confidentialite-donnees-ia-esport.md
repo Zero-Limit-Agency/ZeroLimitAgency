@@ -12,7 +12,6 @@ pillar: ia-et-esport-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 tags: confidentialité, données, rgpd, methode-originale
 ---
 **Avertissement.** Cet article est une aide à la réflexion, pas un conseil juridique. Pour un contrat ou une conformité précise, consultez un professionnel du droit.
