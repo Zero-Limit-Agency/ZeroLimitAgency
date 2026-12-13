@@ -139,8 +139,8 @@ try {
     await page.getByLabel('Mot de passe', { exact: true }).fill('fixture-password');
     await page.getByLabel('Confirmer le mot de passe').fill('fixture-password');
     await page.locator('input[name=terms]').check();
-    await failures('/api/id/signup', () => page.getByRole('button', { name: 'Créer mon Zero Limit ID' }).click(), page.locator('.identity-feedback.error'));
-    await page.getByRole('button', { name: 'Créer mon Zero Limit ID' }).click(); await page.getByRole('status').filter({ hasText: 'Consultez votre boîte email' }).waitFor();
+    await failures('/api/id/signup', () => page.getByRole('button', { name: 'Créer mon compte' }).click(), page.locator('.identity-feedback.error'));
+    await page.getByRole('button', { name: 'Créer mon compte' }).click(); await page.getByRole('status').filter({ hasText: 'Consultez votre boîte email' }).waitFor();
     await goto('/mot-de-passe-oublie'); await page.getByLabel('Adresse email').fill(user.email);
     await failures('/api/id/forgot-password', () => page.getByRole('button', { name: 'Envoyer le lien' }).click(), page.locator('.identity-feedback.error'));
     state.recoveryFails = true; await page.getByRole('button', { name: 'Envoyer le lien' }).click(); await page.locator('.identity-feedback.error').waitFor();

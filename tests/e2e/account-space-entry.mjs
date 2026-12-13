@@ -126,13 +126,13 @@ try {
     const terms = page.locator('input[name=terms]');
     await terms.check();
     assert.equal(await terms.evaluate(input => getComputedStyle(input).backgroundColor), 'rgb(0, 76, 230)');
-    await page.getByRole('button', { name: 'Créer mon Zero Limit ID' }).click();
+    await page.getByRole('button', { name: 'Créer mon compte' }).click();
     await page.getByRole('status').filter({ hasText: 'Consultez votre boîte email' }).waitFor();
     const signup = state.calls.find(c => c.path === '/auth/v1/signup');
     assert.equal(new URL(signup.redirectTo).searchParams.get('next'), '/espace?entree=1');
     await goto('/confirmation#access_token=fixture-access&refresh_token=fixture-refresh');
     await url('/identite/onboarding'); await layout('onboarding'); await onboard();
-    await url('/espace?entree=1'); await page.getByRole('heading', { name: 'Votre Zero Limit ID est prêt.' }).waitFor();
+    await url('/espace?entree=1'); await page.getByRole('heading', { name: 'Votre compte est prêt.' }).waitFor();
     assert.equal(state.spaces.length, 0); await layout('empty-hub');
     await page.getByRole('link', { name: 'Découvrir Creator', exact: true }).click();
     await page.getByRole('button', { name: 'Vérifier avant de créer' }).click();
@@ -155,7 +155,7 @@ try {
     await context.addCookies([{ name: 'zla_last_space', value: 'foreign', url: origin }]);
     await goto('/espace?entree=1'); await page.getByRole('heading', { name: 'Vos espaces actifs' }).waitFor();
     state.revoked = true;
-    await goto('/espace?entree=1'); await page.getByRole('heading', { name: 'Votre Zero Limit ID est prêt.' }).waitFor();
+    await goto('/espace?entree=1'); await page.getByRole('heading', { name: 'Votre compte est prêt.' }).waitFor();
     const denied = await context.request.get(`${origin}/espace/b/activer`, { maxRedirects: 0 });
     assert.equal(new URL(denied.headers().location).pathname, '/espace');
     await goto('/espace/foreign'); await page.getByRole('heading', { name: 'Espace indisponible' }).waitFor();

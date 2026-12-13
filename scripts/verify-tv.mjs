@@ -49,10 +49,12 @@ export async function verifySites({ agency, tv, local, agencyMaintenance, tvMain
   await Promise.all([
     verify("Accueil Agency et état de maintenance attendu", async () => {
       const response = await requestSite(agency, "/");
-      assert.equal(response.status, 200);
+      // Maintenance : 503 avec Retry-After (porte du middleware) ; sinon page d'accueil du site Zero Limit.
+      assert.equal(response.status, agencyMaintenance ? 503 : 200);
+      if (agencyMaintenance) assert.ok(response.headers.get("retry-after"), "Retry-After attendu");
       const html = await response.text();
       assert.doesNotMatch(html, /id="tv-feed"/);
-      assert.equal(html.includes('class="maintenance-shell"'), agencyMaintenance);
+      assert.equal(/Maintenance/.test(html) && /<h1>/.test(html) && response.status === 503, agencyMaintenance);
     }),
     verify("Accueil TV et état de maintenance attendu", async () => {
       const response = await requestSite(tv, "/");

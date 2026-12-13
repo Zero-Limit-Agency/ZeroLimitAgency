@@ -127,7 +127,7 @@ const server = spawn(process.execPath, [
     ...process.env, VERCEL_ENV: "preview", NEXT_PUBLIC_APP_URL: "", RATE_LIMIT_KEY_PREFIX: "zla:rate-limit",
     NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${database.address().port}`,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: "tv-local-anon", SUPABASE_SERVICE_ROLE_KEY: "tv-local-service",
-    RATE_LIMIT_PROVIDER: "supabase",
+    RATE_LIMIT_PROVIDER: "supabase", SITE_MAINTENANCE_CACHE_MS: "0",
   },
   stdio: ["ignore", "inherit", "inherit"]
 });
@@ -169,7 +169,7 @@ async function verifyInChromium(cookie) {
       await page.goto(agency + "/");
       await page.getByRole("heading",{name:"Intervention de recette"}).waitFor();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true);
-      await page.getByRole("link",{name:/Zero Limit ID/}).click();
+      await page.getByRole("link",{name:/Se connecter/}).click();
       await page.getByRole("button",{name:"Se connecter",exact:true}).waitFor();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true);
     }
@@ -291,7 +291,7 @@ try {
 
   const adminPage = await call(agency, "/admin", { cookie });
   assert.equal(adminPage.status, 200);
-  assert.match(await adminPage.text(), /Maintenance Zero Limit Agency/);
+  assert.match(await adminPage.text(), /Statut des produits/);
   if (process.env.CHROMIUM_PATH) await verifyInChromium(cookie);
   tvMigrationAvailable = false;
   const missingMigration = await call(agency, "/api/admin/tv", { method:"PATCH", cookie, payload:{enabled:true} });
@@ -322,6 +322,22 @@ try {
   posts.get(tweetId).verified_at = "2000-01-01T00:00:00.000Z";
   posts.get(tweetId).media_preview = {kind:"photo",url:"https://pbs.twimg.com/media/test.jpg"};
   posts.get(tweetId).metadata_verified_at = "2000-01-01T00:00:00.000Z";
+  // Lisibilité machine TV (hôte TV uniquement ; ici VERCEL_ENV=preview donc non indexable).
+  const seoRobots = await call(tv, "/robots.txt");
+  assert.equal(seoRobots.status, 200);
+  assert.match(await seoRobots.text(), /Disallow: \//, "preview : tout interdit");
+  assert.equal((await call(tv, "/sitemap.xml")).status, 404, "pas de sitemap hors production");
+  const seoPost = await call(tv, `/p/${tweetId}`);
+  assert.equal(seoPost.status, 200);
+  const seoHtml = await seoPost.text();
+  assert.match(seoHtml, /publication de test/);
+  assert.match(seoHtml, /noindex, nofollow/);
+  assert.match(seoHtml, new RegExp(`https://x\\.com/Z0LimitTV/status/${tweetId}`));
+  assert.equal((await call(tv, "/p/abc")).status, 404);
+  assert.equal((await call(agency, "/tv-seo/robots.txt")).status, 404);
+  const tvHome = await (await call(tv, "/")).text();
+  assert.match(tvHome, /application\/ld\+json/);
+  assert.match(tvHome, new RegExp(`<noscript>[\\s\\S]*/p/${tweetId}`));
   const defaultTvIcon = await call(tv,"/favicon.ico");
   const explicitTvIcon = await call(tv,"/tv-site/brand/favicon.ico");
   const agencyIcon = await call(agency,"/favicon.ico");

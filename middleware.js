@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasTrustedMutationOrigin } from "@/lib/security/csrf-origin";
 import { tvNotFound } from "@/lib/tv-not-found";
-import { isTvHost } from "@/lib/tv-host";
+import { TV_HOST as TV_HOST_NAME, isTvHost } from "@/lib/tv-host";
 import { createPreviewValidator } from "@/lib/preview-validator";
 import { createMaintenanceReader } from "@/lib/maintenance-state";
 import { decideGate, isAlwaysOpen, isStaticAsset, RETRY_AFTER_SECONDS } from "@/lib/site-gate";
@@ -46,9 +46,21 @@ export async function middleware(request) {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
+    // Lisibilité machine (SEO) : robots.txt, sitemap.xml, rss.xml et /p/<id> sont servis par app/tv-seo (hôte TV uniquement).
+    if (path === "/robots.txt" || path === "/sitemap.xml" || path === "/rss.xml" || /^\/p\/\d{5,25}$/.test(path)) {
+      return NextResponse.rewrite(new URL(`/tv-seo${path}`, request.url));
+    }
     if (path === "/" || path === "/api/public/tv" || path.startsWith("/tv-site/") || TV_INSTALL_ASSETS.has(path)) return NextResponse.next();
     if (path === "/api" || path.startsWith("/api/")) return new NextResponse(null, { status: 404 });
     return tvNotFound({ head: request.method === "HEAD" });
+  }
+
+  // Les routes TV internes ne sont jamais joignables directement depuis le site principal (elles ne s'atteignent que par la réécriture de l'hôte TV).
+  // Après une réécriture depuis l'hôte TV, Next remplace l'en-tête Host mais conserve l'hôte d'origine dans x-forwarded-host
+  // (renseigné par la plateforme). Ces routes ne servent que des données publiques de TV : au pire, un en-tête usurpé
+  // exposerait le même contenu public.
+  if ((path === "/tv-seo" || path.startsWith("/tv-seo/")) && request.headers.get("x-forwarded-host")?.toLowerCase().split(":")[0] !== TV_HOST_NAME) {
+    return new NextResponse(null, { status: 404 });
   }
 
   if (requiresBrowserOriginCheck(request) && !isSameOrigin(request)) {
