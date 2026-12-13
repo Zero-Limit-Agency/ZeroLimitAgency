@@ -1,6 +1,7 @@
 import Link from "next/link";
 import "@/components/zero-limit-brand.css";
 import "@/components/site/site.css";
+import { MenuEscape } from "@/components/site/menu-escape";
 import { LEGAL_LINKS, NAV, SITE } from "@/lib/site/content";
 
 // En-tête, pied de page et gabarit commun du site public. Présentation uniquement.
@@ -49,6 +50,7 @@ export function SitePage({ current, lang, children }) {
     <div className="zl-site" lang={lang}>
       <a className="zl-skip" href="#contenu">Aller au contenu</a>
       <SiteHeader current={current} />
+      <MenuEscape />
       <main id="contenu" className="zl-wrap">{children}</main>
       <SiteFooter />
     </div>

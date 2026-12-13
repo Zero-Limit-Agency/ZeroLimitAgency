@@ -54,3 +54,6 @@ jobs:
 
       - name: Product access and TV editorial checks
         run: CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')" npm run test:e2e:tv
+
+      - name: Accessibility (axe-core, automated only)
+        run: CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')" npm run test:e2e:a11y

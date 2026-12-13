@@ -17,7 +17,8 @@
     "test:e2e:core": "node tests/e2e/core-reliability.mjs",
     "test:e2e:tv": "node tests/e2e/tv-editorial.mjs",
     "test:e2e:site": "node tests/e2e/site-maintenance.mjs",
-    "test:e2e:articles": "node tests/e2e/site-articles.mjs"
+    "test:e2e:articles": "node tests/e2e/site-articles.mjs",
+    "test:e2e:a11y": "node tests/e2e/site-a11y.mjs"
   },
   "dependencies": {
     "@fontsource/allison": "^5.3.1",
@@ -32,6 +33,7 @@
     "resend": "^6.41.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.63.0"
   },
   "overrides": {
