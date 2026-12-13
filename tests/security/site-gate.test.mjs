@@ -40,15 +40,21 @@ test("static files are never gated", () => {
   assert.ok(!isStaticAsset("/ressources/mon-guide"));
 });
 test("preview token: signed, expiring, bound to a secret, tamper-proof", async () => {
-  const t = await createPreviewToken(USER, SECRET, 1_800_000_000_000);
-  assert.equal(await verifyPreviewToken(t, SECRET, 1_800_000_000_000 + 1000), true);
-  assert.equal(await verifyPreviewToken(t, SECRET, 1_800_000_000_000 + 3601 * 1000), false, "expiré");
-  assert.equal(await verifyPreviewToken(t, "x".repeat(40), 1_800_000_000_000), false, "autre secret");
-  assert.equal(await verifyPreviewToken(t.replace(USER, "00000000-0000-4000-8000-000000000000"), SECRET, 1_800_000_000_000), false, "altéré");
-  assert.equal(await verifyPreviewToken(t.slice(0, -1) + (t.endsWith("0") ? "1" : "0"), SECRET, 1_800_000_000_000), false);
+  const t = await createPreviewToken(USER, SECRET, 0, 1_800_000_000_000);
+  assert.equal(await verifyPreviewToken(t, SECRET, 0, 1_800_000_000_000 + 1000), true);
+  assert.equal(await verifyPreviewToken(t, SECRET, 0, 1_800_000_000_000 + 1801 * 1000), false, "expiré");
+  assert.equal(await verifyPreviewToken(t, "x".repeat(40), 0, 1_800_000_000_000), false, "autre secret");
+  assert.equal(await verifyPreviewToken(t.replace(USER, "00000000-0000-4000-8000-000000000000"), SECRET, 0, 1_800_000_000_000), false, "altéré");
+  assert.equal(await verifyPreviewToken(t.slice(0, -1) + (t.endsWith("0") ? "1" : "0"), SECRET, 0, 1_800_000_000_000), false);
   assert.equal(await verifyPreviewToken("", SECRET), false);
-  assert.equal(await verifyPreviewToken(t, "", 1_800_000_000_000), false, "sans secret la prévisualisation est impossible");
+  assert.equal(await verifyPreviewToken(t, "", 0, 1_800_000_000_000), false, "sans secret la prévisualisation est impossible");
   assert.equal(await verifyPreviewToken("v1." + "a".repeat(500), SECRET), false);
+  // révocation : incrémenter l'époque invalide immédiatement tout cookie déjà émis
+  assert.equal(await verifyPreviewToken(t, SECRET, 1, 1_800_000_000_000 + 1000), false, "révoqué");
+  const t1 = await createPreviewToken(USER, SECRET, 1, 1_800_000_000_000);
+  assert.equal(await verifyPreviewToken(t1, SECRET, 1, 1_800_000_000_000 + 1000), true);
+  assert.equal(await verifyPreviewToken(t1, SECRET, 0, 1_800_000_000_000 + 1000), false, "époque antérieure");
+  assert.equal(await verifyPreviewToken(t1.replace(".1.", ".0."), SECRET, 0, 1_800_000_000_000 + 1000), false, "époque falsifiée");
   await assert.rejects(createPreviewToken(USER, "court"));
   await assert.rejects(createPreviewToken("pas-un-uuid", SECRET));
 });

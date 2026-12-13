@@ -28,3 +28,11 @@ Aucune décision n'utilise la session : la logique (`lib/site-gate.js`) ne reço
 
 ## Tests
 `tests/security/site-gate.test.mjs` (logique, cookie), `tests/security/auth-maintenance-flow.test.mjs` (structure), `npm run test:e2e:site` (serveur Next réel + faux Supabase : on/off/partielle, 503, Retry-After, cookie valide/forgé/sessions, routes toujours ouvertes, 410, hôte TV).
+
+## Politique de repli et prévisualisation (13/12/2026)
+
+**Lecture de l'état (`lib/maintenance-state.js`)** — succès : cache 15 s. Échec : dernière valeur connue conservée jusqu'à 6 h (`STALE_MAX_MS`). Jamais lu / trop ancien / configuration absente : repli `SITE_MAINTENANCE_FALLBACK` (`on`|`off`), par défaut **`on` en production** (503 temporaire plutôt qu'exposition d'une fonctionnalité indisponible) et `off` ailleurs. Les routes toujours ouvertes (connexion, récupération de mot de passe, `/admin`, `/owner`, API, Discord, TV) ne sont jamais bloquées par ce repli. Un 503 prolongé nuit à l'indexation : surveiller et basculer `SITE_MAINTENANCE_FALLBACK=off` si la panne dure.
+
+**Prévisualisation** — cookie `zl_site_preview` : HMAC-SHA-256, HttpOnly, Secure (HTTPS), **SameSite=Strict**, 30 min, délivré par `POST /api/admin/preview` (garde propriétaire, audit). Il contient l'époque `previewEpoch` stockée avec l'état de maintenance : `POST /api/admin/preview {"action":"revoke"}` l'incrémente et invalide **immédiatement tous** les cookies émis (à faire après retrait de droits). Le formulaire de maintenance ne peut pas modifier l'époque. Le cookie n'a jamais d'effet sur l'état global ni sur les autres navigateurs ; il ne couvre pas TV (autre hôte, autre cookie). CSRF : l'origine des requêtes `POST /api/*` est vérifiée par le middleware.
+
+**Procédure fondateur** : générer un secret ≥ 32 caractères aléatoires (`openssl rand -hex 32`), le saisir lui-même dans Vercel (`PREVIEW_COOKIE_SECRET`, Production + Preview), redéployer, puis « Prévisualiser le site » depuis `/admin`. Changer le secret invalide aussi toutes les prévisualisations.

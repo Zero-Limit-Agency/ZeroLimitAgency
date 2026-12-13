@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { hasTrustedMutationOrigin } from "@/lib/security/csrf-origin";
 import { tvNotFound } from "@/lib/tv-not-found";
 import { isTvHost } from "@/lib/tv-host";
+import { createMaintenanceReader } from "@/lib/maintenance-state";
 import { decideGate, isAlwaysOpen, isStaticAsset, RETRY_AFTER_SECONDS } from "@/lib/site-gate";
 import { maintenanceHtml } from "@/lib/maintenance-html";
 import { isGone } from "@/lib/seo/migration.mjs";
-import { normalizeMaintenanceSettings, MAINTENANCE_MODE_KEY } from "@/lib/maintenance";
 import { PREVIEW_COOKIE, verifyPreviewToken } from "@/lib/preview-cookie";
 
 const TV_INSTALL_ASSETS = new Set([
@@ -33,29 +33,7 @@ function requiresBrowserOriginCheck(request) {
   return request.nextUrl.pathname !== "/api/billing/stripe/webhook";
 }
 
-// Lecture de l'état de maintenance (service role, côté serveur uniquement). Cache court ; en cas d'échec on conserve
-// la dernière valeur connue pendant 5 minutes puis on laisse passer (le site est statique, la base n'est pas critique).
-let cached = { at: 0, value: normalizeMaintenanceSettings({}) };
-async function readMaintenance() {
-  const now = Date.now();
-  if (now - cached.at < 15_000) return cached.value;
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL; // NEXT_PUBLIC_* est figée au build ; SUPABASE_URL (optionnelle) la remplace à l’exécution
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return cached.value;
-  try {
-    const res = await fetch(`${url}/rest/v1/global_site_settings?key=eq.${MAINTENANCE_MODE_KEY}&select=settings&limit=1`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-      cache: "no-store",
-      signal: AbortSignal.timeout(1500)
-    });
-    if (!res.ok) throw new Error("status");
-    const rows = await res.json();
-    cached = { at: now, value: normalizeMaintenanceSettings(rows?.[0]?.settings || {}) };
-  } catch {
-    if (now - cached.at > 300_000) cached = { at: now, value: normalizeMaintenanceSettings({}) };
-  }
-  return cached.value;
-}
+const readMaintenance = createMaintenanceReader();
 
 export async function middleware(request) {
   const path = request.nextUrl.pathname;
@@ -94,7 +72,7 @@ export async function middleware(request) {
   if (!path.startsWith("/api/") && !isStaticAsset(path) && !isAlwaysOpen(path)) {
     const maintenance = await readMaintenance();
     if (maintenance.enabled) {
-      const previewValid = await verifyPreviewToken(request.cookies.get(PREVIEW_COOKIE)?.value, process.env.PREVIEW_COOKIE_SECRET);
+      const previewValid = await verifyPreviewToken(request.cookies.get(PREVIEW_COOKIE)?.value, process.env.PREVIEW_COOKIE_SECRET, maintenance.previewEpoch);
       if (decideGate({ pathname: path, maintenance, previewValid }) === "maintenance") {
         // Réponse directe : un rewrite ne peut pas changer le statut HTTP (il faut un vrai 503).
         return new NextResponse(request.method === "HEAD" ? null : maintenanceHtml(maintenance), {
