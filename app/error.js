@@ -6,11 +6,11 @@ export default function ErrorPage({ reset }) {
   return (
     <main className="error-page-shell">
       <section className="error-page-card" aria-labelledby="error-page-title">
-        <img className="error-page-logo" src="/assets/zero-limit-logo.png" alt="Zero Limit Agency" />
+        <img className="error-page-logo" src="/assets/zero-limit-logo.png" alt="Zero Limit" />
         <p className="eyebrow">Erreur</p>
         <h1 id="error-page-title">Une erreur est survenue.</h1>
         <p>
-          La page n&apos;a pas pu être chargée correctement. Vous pouvez réessayer ou revenir sur le site Zero Limit Agency.
+          La page n&apos;a pas pu être chargée correctement. Vous pouvez réessayer ou revenir sur le site Zero Limit.
         </p>
         <div className="error-page-actions">
           <button className="button button-dark" type="button" onClick={() => reset()}>

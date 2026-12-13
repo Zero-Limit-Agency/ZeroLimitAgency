@@ -1,7 +1,9 @@
+import { robots } from "@/lib/seo/meta";
 import Link from "next/link";
 import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
 
 export const metadata = {
+  robots: robots(),
   title: "Bot Discord | Zero Limit Agency",
   description:
     "Découvrez le bot Discord développé par Zero Limit Agency pour concevoir et organiser des serveurs Discord.",

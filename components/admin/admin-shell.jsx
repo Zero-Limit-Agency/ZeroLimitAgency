@@ -1,74 +1,41 @@
 "use client";
 
 import { BrandMark } from "@/components/zero-limit-brand";
-import { Icon } from "@/components/marketing/icons";
+import { Icon } from "@/components/shared/icons";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { LogoutButton } from "@/components/auth/logout-button";
 
+// Écosystème de produits : l'administration ne présente plus d'activité de prestations. Les dossiers de l'ancienne
+// activité sont regroupés dans « Archives » (lecture et accès contractuels conservés).
 const navigation = [
+  { href: "/admin", label: "Vue générale", icon: "layers", match: (path, status, section) => path === "/admin" && !section && !status },
+  { href: "/admin?section=produits", label: "Produits", icon: "layers", match: (path, status, section) => path === "/admin" && section === "produits" },
   { href: "/admin/tv", label: "Zero Limit TV", icon: "play", match: path => path === "/admin/tv" },
-  { href: "/admin", label: "Vue d’ensemble", icon: "layers", match: (path, status, section) => path === "/admin" && !status && !section },
-  { href: "/admin?status=pending_review", label: "Demandes", icon: "calendar", match: (path, status) => (path === "/admin" && ["pending_review", "rejected"].includes(status)) || (/^\/admin\/[0-9a-f-]{36}$/i.test(path)) },
-  { href: "/admin?status=approved", label: "Clients", icon: "users", match: (path, status) => path === "/admin" && status === "approved" },
-  { href: "/admin/formations", label: "Formation YouTube", icon: "play", match: (path) => path.startsWith("/admin/formations") },
-  { href: "/admin/dropmap", label: "DropMap", icon: "chart", match: (path) => path.startsWith("/admin/dropmap") },
+  { href: "/admin?section=contenus", label: "Contenus", icon: "calendar", match: (path, status, section) => path === "/admin" && section === "contenus" },
+  { href: "/admin?section=maintenance", label: "Maintenance", icon: "settings", match: (path, status, section) => path === "/admin" && section === "maintenance" },
+  { href: "/owner", label: "Zero Limit ID", icon: "users", match: path => path.startsWith("/owner") },
+  { href: "/admin?section=archives", label: "Archives (ancienne activité)", icon: "chart", match: (path, status, section) => (path === "/admin" && (section === "archives" || Boolean(status))) || /^\/admin\/[0-9a-f-]{36}$/i.test(path) },
   { href: "/admin?section=parametres", label: "Paramètres", icon: "settings", match: (path, status, section) => path === "/admin" && section === "parametres" }
 ];
 
 function getContext(pathname, searchParams) {
   const section = searchParams.get("section");
-  const status = searchParams.get("status");
-
-  if (pathname.startsWith("/admin/formations")) {
-    return {
-      title: "Catalogue formation",
-      description: "Programme, packs, modules, leçons, ressources, accès et preview dans le shell admin unique.",
-      actions: [{ href: "/learn-youtube/espace", label: "Preview formation" }]
-    };
-  }
-
-  if (pathname.startsWith("/admin/dropmap")) {
-    return {
-      title: "Réglages DropMap",
-      description: "Pilotez la visibilité confidentielle, la maintenance et l’accès public de DropMap depuis le même admin.",
-      actions: [{ href: "/dropmap?admin_preview=1", label: "Preview DropMap" }]
-    };
-  }
-
-  if (["/admin/tv","/admin/produits"].includes(pathname)) return { title: {"/admin/tv":"Espace éditorial", "/admin/produits":"Mes produits"}[pathname], description: "", actions: [] };
-
+  if (["/admin/tv", "/admin/produits"].includes(pathname)) return { title: { "/admin/tv": "Zero Limit TV · espace éditorial", "/admin/produits": "Mes produits" }[pathname], description: "", actions: [] };
   if (pathname !== "/admin") {
-    return {
-      title: "Détail candidature ou client",
-      description: "Revue, statut, actions client et ressources internes dans la zone centrale de l’administration.",
-      actions: [{ href: "/admin", label: "Retour liste" }]
-    };
+    return { title: "Archive : dossier de l’ancienne activité", description: "Conservé pour l’historique et les obligations contractuelles. Aucune nouvelle prestation n’est proposée.", actions: [{ href: "/admin?section=archives", label: "Retour aux archives" }] };
   }
-
-  if (section === "parametres") {
-    return {
-      title: "Paramètres globaux",
-      description: "Maintenance, visibilité Learn YouTube, CTA public, support et contenus éditables.",
-      actions: [{ href: "/admin", label: "Vue d’ensemble" }]
-    };
-  }
-
-  if (status === "approved") {
-    return {
-      title: "Clients actifs",
-      description: "Dossiers validés, accès, collaboration et espaces clients administrables.",
-      actions: []
-    };
-  }
-
-  return {
-    title: "Zero Limit Admin",
-    description: "Vue d’ensemble des demandes, clients, formations, réglages et opérations internes.",
-    actions: []
+  const titles = {
+    produits: ["Produits", "Zero Limit ID, Zero Limit AI et Zero Limit TV : statut et accès."],
+    contenus: ["Contenus", "Articles, ressources et actualités du site : statut éditorial, sans publication automatique."],
+    maintenance: ["Maintenance", "État du site public, portée, prévisualisation explicite pour le propriétaire."],
+    archives: ["Archives", "Dossiers de l’ancienne activité commerciale, conservés en lecture."],
+    parametres: ["Paramètres", "Canaux de support et réglages hérités."]
   };
+  const [title, description] = titles[section] || ["Vue générale", "État de l’écosystème Zero Limit."];
+  return { title, description, actions: [] };
 }
 
 export function AdminShell({ children, adminEmail, access }) {

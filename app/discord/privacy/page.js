@@ -1,8 +1,10 @@
+import { robots } from "@/lib/seo/meta";
 import Link from "next/link";
 import { LegalPageTemplate } from "@/components/legal/legal-page-template";
 import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
 
 export const metadata = {
+  robots: robots(),
   title: "Politique de confidentialité du bot Discord | Zero Limit Agency",
   alternates: { canonical: "https://zerolimit.agency/discord/privacy" }
 };

@@ -9,6 +9,8 @@ const tvHeaders = SECURITY_HEADERS.map((header) => header.key !== "Content-Secur
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Les articles sont lus sur le disque à l'exécution : les inclure dans les fonctions serveur.
+  outputFileTracingIncludes: { "/**": ["./content/**/*"] },
   async rewrites() {
     return { beforeFiles: [
       { source: "/", has: [tvHost], destination: "/tv-release" },

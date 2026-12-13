@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PasswordSetupForm } from "@/components/auth/password-setup-form";
 
 export const metadata = {
-  title: "Définir le mot de passe | Zero Limit Agency"
+  title: "Définir le mot de passe "
 };
 
 export default function PasswordSetupPage() {

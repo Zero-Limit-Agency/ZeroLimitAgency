@@ -1,103 +1,52 @@
-﻿import { LandingPage } from "@/components/landing-page";
-import { MaintenanceScreen } from "@/components/maintenance-screen";
-import { getUserRole } from "@/lib/auth/admin-access";
-import { getAuthorizedClientAccess } from "@/lib/auth/client-access";
-import { getClientSession } from "@/lib/auth/client-auth";
-import { getMaintenanceModeState } from "@/lib/maintenance";
-import { normalizeSiteContent } from "@/lib/site-content";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import Link from "next/link";
+import { SitePage } from "@/components/site/chrome";
+import { ProductCard } from "@/components/site/product-card";
+import { HOME, PRODUCTS, SITE } from "@/lib/site/content";
+import { publicArticles } from "@/lib/content/store";
+import { abs, ld, organizationLd, pageMeta, resourcePath } from "@/lib/seo/meta";
 
-function buildInitialsFromName(firstName, lastName, email) {
-  const first = String(firstName || "").trim().charAt(0);
-  const last = String(lastName || "").trim().charAt(0);
+// L'état de maintenance est géré par le middleware (503 + Retry-After) : cette page ne connaît ni session ni rôle.
+export const metadata = pageMeta({ title: "Zero Limit — Beyond Every Limit", description: "Produits pour l’esport professionnel : Zero Limit AI, Zero Limit TV et Zero Limit ID. Nous commençons par Fortnite et l’Europe.", path: "/" });
 
-  if (first || last) {
-    return `${first}${last}`.toUpperCase();
-  }
-
-  return String(email || "ZL").trim().slice(0, 2).toUpperCase();
-}
-
-export default async function HomePage() {
-  const session = await getClientSession();
-  const adminClient = createSupabaseAdminClient();
-  const siteContentResult = await adminClient.globalSiteSettings.get();
-  const siteContent =
-    siteContentResult.ok && Array.isArray(siteContentResult.data) && siteContentResult.data.length > 0
-      ? normalizeSiteContent(siteContentResult.data[0]?.settings || {})
-      : undefined;
-  const maintenanceSettings = await getMaintenanceModeState(adminClient);
-
-  if (!session?.user || session.isDemo) {
-    if (maintenanceSettings.enabled) {
-      return <MaintenanceScreen settings={maintenanceSettings} />;
-    }
-
-    return <LandingPage content={siteContent} />;
-  }
-
-  const role = await getUserRole(session.user);
-
-  if (role === "admin") {
-    return (
-      <LandingPage
-        content={siteContent}
-        currentUser={{
-          href: "/admin",
-          label: "Administration",
-          email: session.user?.email || "",
-          initials: buildInitialsFromName(
-            session.user?.user_metadata?.first_name,
-            session.user?.user_metadata?.last_name,
-            session.user?.email
-          ),
-          avatarUrl: "",
-          ariaLabel: "Accéder à l'administration"
-        }}
-      />
-    );
-  }
-
-  const access = await getAuthorizedClientAccess(session.user);
-
-  if (!access?.application_id) {
-    if (maintenanceSettings.enabled) {
-      return <MaintenanceScreen settings={maintenanceSettings} />;
-    }
-
-    return <LandingPage content={siteContent} />;
-  }
-
-  if (maintenanceSettings.enabled) {
-    return <MaintenanceScreen settings={maintenanceSettings} />;
-  }
-
-  const applicationResult = await adminClient.applications.getById(access.application_id);
-  const profileResult = await adminClient.clientProfiles.getByApplicationId(access.application_id);
-
-  const application =
-    applicationResult.ok && Array.isArray(applicationResult.data) && applicationResult.data.length > 0
-      ? applicationResult.data[0]
-      : null;
-  const profile =
-    profileResult.ok && Array.isArray(profileResult.data) && profileResult.data.length > 0
-      ? profileResult.data[0]
-      : null;
-
+export default function HomePage() {
+  const latest = publicArticles("fr").slice(0, 3);
   return (
-    <LandingPage
-      content={siteContent}
-      currentUser={{
-        href: "/espace-client",
-        label: application?.first_name
-          ? `${application.first_name}${application.last_name ? ` ${application.last_name}` : ""}`
-          : "Espace client",
-        email: session.user?.email || "",
-        initials: buildInitialsFromName(application?.first_name, application?.last_name, session.user?.email),
-        avatarUrl: profile?.avatar_data_url || "",
-        ariaLabel: "Accéder à votre espace client"
-      }}
-    />
+    <SitePage current="/">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(organizationLd()) }} />
+      <section className="zl-hero">
+        <p className="zl-eyebrow">{HOME.eyebrow}</p>
+        <h1>{HOME.title}</h1>
+        <p className="zl-lead">{HOME.lead}</p>
+        <p><Link className="zl-btn zl-btn--primary" href="/produits">Découvrir nos produits</Link>{" "}<Link className="zl-btn" href="/ressources">Lire les ressources</Link></p>
+        <p className="zl-sign" aria-label={SITE.tagline}>{SITE.tagline}</p>
+      </section>
+      <section className="zl-section" aria-labelledby="produits">
+        <h2 id="produits">Nos produits</h2>
+        <div className="zl-grid">{PRODUCTS.map((p) => <ProductCard key={p.slug} product={p} />)}</div>
+        <p className="zl-meta">Zero Limit AI n’est pas encore disponible commercialement.</p>
+      </section>
+      <section className="zl-section" aria-labelledby="mission">
+        <div className="zl-grid">
+          <div><h2 id="mission">Notre mission</h2><p>{HOME.mission}</p></div>
+          <div><h2>Notre vision</h2><p>{HOME.vision}</p></div>
+        </div>
+      </section>
+      <section className="zl-section" aria-labelledby="principes">
+        <h2 id="principes">Nos principes</h2>
+        <div className="zl-grid">{HOME.principles.map(([t, c]) => <article className="zl-card" key={t}><h3>{t}</h3><p>{c}</p></article>)}</div>
+      </section>
+      <section className="zl-section" aria-labelledby="ressources">
+        <h2 id="ressources">Ressources</h2>
+        {latest.length ? (
+          <div className="zl-grid">{latest.map((a) => <article className="zl-card" key={a.slug}><h3><Link href={resourcePath(a.lang, a.slug)}>{a.title}</Link></h3><p>{a.description}</p></article>)}</div>
+        ) : (
+          <p className="zl-empty">Les premiers guides et analyses arrivent bientôt. <Link href="/ressources">Voir les ressources</Link></p>
+        )}
+      </section>
+      <section className="zl-section" aria-labelledby="contact">
+        <h2 id="contact">Nous contacter</h2>
+        <p>Partenariats, presse ou questions sur nos produits : <Link href="/contact">écrivez-nous</Link>. <span className="zl-meta">{abs("/")}</span></p>
+      </section>
+    </SitePage>
   );
 }
-

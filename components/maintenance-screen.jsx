@@ -1,5 +1,5 @@
 import { DEFAULT_MAINTENANCE_SETTINGS, normalizeMaintenanceSettings } from "@/lib/maintenance";
-import { Icon } from "@/components/marketing/icons";
+import { Icon } from "@/components/shared/icons";
 import { BrandMark } from "@/components/zero-limit-brand";
 import "@/components/zero-limit-brand.css";
 

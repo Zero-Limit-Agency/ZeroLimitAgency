@@ -5,7 +5,7 @@ export function IdentityShell({ title, subtitle, children, current = false }) {
     <div className="identity-ambient" aria-hidden="true" />
     <section className="identity-card" aria-labelledby="identity-title">
       <header className="identity-header">
-        {current ? <BrandMark /> : <a className="identity-brand" href="/" aria-label="Zero Limit Agency — accueil">ZERO LIMIT</a>}
+        {current ? <BrandMark /> : <a className="identity-brand" href="/" aria-label="Zero Limit — accueil">ZERO LIMIT</a>}
         <p className="eyebrow">Zero Limit ID</p>
       </header>
       <h1 id="identity-title">{title}</h1>

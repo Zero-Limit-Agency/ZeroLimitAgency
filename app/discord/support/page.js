@@ -1,7 +1,9 @@
+import { robots } from "@/lib/seo/meta";
 import Link from "next/link";
 import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
 
 export const metadata = {
+  robots: robots(),
   title: "Support du bot Discord | Zero Limit Agency",
   description: "Contacts officiels pour le support du bot Discord Zero Limit Agency.",
   alternates: { canonical: "https://zerolimit.agency/discord/support" }
