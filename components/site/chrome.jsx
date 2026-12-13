@@ -44,9 +44,9 @@ export function SiteFooter() {
   );
 }
 
-export function SitePage({ current, children }) {
+export function SitePage({ current, lang, children }) {
   return (
-    <div className="zl-site">
+    <div className="zl-site" lang={lang}>
       <a className="zl-skip" href="#contenu">Aller au contenu</a>
       <SiteHeader current={current} />
       <main id="contenu" className="zl-wrap">{children}</main>

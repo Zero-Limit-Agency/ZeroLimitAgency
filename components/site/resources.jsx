@@ -24,7 +24,7 @@ export async function ResourcesList({ lang, searchParams }) {
   const cats = [...new Set(all.map((a) => a.category))].sort();
   const tx = T[lang];
   return (
-    <SitePage current="/ressources">
+    <SitePage current="/ressources" lang={lang}>
       <Breadcrumbs items={[{ label: tx.home, href: "/" }, { label: tx.res }]} />
       <h1>{tx.title}</h1>
       <p className="zl-lead">{tx.intro}</p>
@@ -64,7 +64,7 @@ export function ArticlePage({ lang, slug }) {
   const sections = toc(a.body);
   const crumbs = [{ name: tx.home, path: "/" }, { name: tx.res, path: resourcePath(lang) }, { name: a.title, path: resourcePath(lang, slug) }];
   return (
-    <SitePage current="/ressources">
+    <SitePage current="/ressources" lang={lang}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld([articleLd(a), breadcrumbLd(crumbs)]) }} />
       <Breadcrumbs items={[{ label: tx.home, href: "/" }, { label: tx.res, href: resourcePath(lang) }, { label: a.title }]} />
       <article lang={lang}>
