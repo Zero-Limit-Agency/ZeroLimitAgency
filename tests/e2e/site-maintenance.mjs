@@ -63,9 +63,11 @@ try {
   // Un cookie de session quelconque, ou un faux cookie de prévisualisation, ne contourne rien.
   assert.equal((await get("/", { cookie: "sb-access-token=abc; admin=1" })).status, 503);
   assert.equal((await get("/", { cookie: `${PREVIEW_COOKIE}=v1.123e4567-e89b-42d3-a456-426614174000.9999999999.${"0".repeat(64)}` })).status, 503);
-  // Prévisualisation signée : ce navigateur voit le site, les autres non.
+  // Un cookie correctement signé NE SUFFIT PLUS : sans session administrateur valide (déconnexion, droits retirés),
+  // le contrôle serveur /api/admin/preview/check refuse. Le chemin « session admin valide » est couvert par les tests
+  // unitaires du validateur ; il n'est pas simulable ici sans vraie session Supabase (non vérifié de bout en bout).
   const token = await createPreviewToken("123e4567-e89b-42d3-a456-426614174000", SECRET);
-  assert.equal((await get("/", { cookie: `${PREVIEW_COOKIE}=${token}` })).status, 200);
+  assert.equal((await get("/", { cookie: `${PREVIEW_COOKIE}=${token}` })).status, 503, "signature valide mais sans session admin : refusé");
   assert.equal((await get("/")).status, 503, "la maintenance reste active pour tout le monde");
   // Zero Limit TV : sa maintenance est indépendante (hôte TV jamais bloqué par la maintenance du site principal).
   const tvStatus = await new Promise((resolve, reject) => {

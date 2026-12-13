@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { hasTrustedMutationOrigin } from "@/lib/security/csrf-origin";
 import { tvNotFound } from "@/lib/tv-not-found";
 import { isTvHost } from "@/lib/tv-host";
+import { createPreviewValidator } from "@/lib/preview-validator";
 import { createMaintenanceReader } from "@/lib/maintenance-state";
 import { decideGate, isAlwaysOpen, isStaticAsset, RETRY_AFTER_SECONDS } from "@/lib/site-gate";
 import { maintenanceHtml } from "@/lib/maintenance-html";
@@ -34,6 +35,7 @@ function requiresBrowserOriginCheck(request) {
 }
 
 const readMaintenance = createMaintenanceReader();
+const validatePreview = createPreviewValidator();
 
 export async function middleware(request) {
   const path = request.nextUrl.pathname;
@@ -72,7 +74,11 @@ export async function middleware(request) {
   if (!path.startsWith("/api/") && !isStaticAsset(path) && !isAlwaysOpen(path)) {
     const maintenance = await readMaintenance();
     if (maintenance.enabled) {
-      const previewValid = await verifyPreviewToken(request.cookies.get(PREVIEW_COOKIE)?.value, process.env.PREVIEW_COOKIE_SECRET, maintenance.previewEpoch);
+      const previewToken = request.cookies.get(PREVIEW_COOKIE)?.value;
+      // 1) signature + expiration + époque ; 2) l'utilisateur est toujours connecté et administrateur (contrôle serveur).
+      const previewValid = Boolean(previewToken)
+        && await verifyPreviewToken(previewToken, process.env.PREVIEW_COOKIE_SECRET, maintenance.previewEpoch)
+        && await validatePreview({ origin: request.nextUrl.origin, cookieHeader: request.headers.get("cookie"), token: previewToken });
       if (decideGate({ pathname: path, maintenance, previewValid }) === "maintenance") {
         // Réponse directe : un rewrite ne peut pas changer le statut HTTP (il faut un vrai 503).
         return new NextResponse(request.method === "HEAD" ? null : maintenanceHtml(maintenance), {
