@@ -8,7 +8,7 @@ export const metadata = {
   alternates: { canonical: abs("/mentions-legales") }
 };
 
-// BROUILLON : structure adaptée aux activités actuelles (Zero Limit AI, Zero Limit TV, Zero Limit ID). Les champs entre
+// BROUILLON : structure adaptée aux activités actuelles (Zero Limit AI, Zero Limit TV). Les champs entre
 // crochets sont à compléter par le fondateur. Ancienne version (Agency) archivée dans docs/rebuild/legal-agency-archive/.
 export default function Page() {
   return (
@@ -28,7 +28,7 @@ export default function Page() {
       </article>
       <article className="legal-page-card">
         <h2>4. Objet du site</h2>
-        <p>Le site présente Zero Limit, ses produits (Zero Limit AI, Zero Limit TV, Zero Limit ID), des ressources éditoriales et des informations de contact. Il ne propose aucune vente en ligne.</p>
+        <p>Le site présente Zero Limit, ses produits (Zero Limit AI, Zero Limit TV), des ressources éditoriales et des informations de contact. Il ne propose aucune vente en ligne.</p>
       </article>
       <article className="legal-page-card">
         <h2>5. Propriété intellectuelle</h2>

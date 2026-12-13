@@ -16,7 +16,7 @@ const navigation = [
   { href: "/admin/tv", label: "Zero Limit TV", icon: "play", match: path => path === "/admin/tv" },
   { href: "/admin?section=contenus", label: "Contenus", icon: "calendar", match: (path, status, section) => path === "/admin" && section === "contenus" },
   { href: "/admin?section=maintenance", label: "Maintenance", icon: "settings", match: (path, status, section) => path === "/admin" && section === "maintenance" },
-  { href: "/owner", label: "Zero Limit ID", icon: "users", match: path => path.startsWith("/owner") },
+  { href: "/owner", label: "Comptes et accès", icon: "users", match: path => path.startsWith("/owner") },
   { href: "/admin?section=archives", label: "Archives (ancienne activité)", icon: "chart", match: (path, status, section) => (path === "/admin" && (section === "archives" || Boolean(status))) || /^\/admin\/[0-9a-f-]{36}$/i.test(path) },
   { href: "/admin?section=parametres", label: "Paramètres", icon: "settings", match: (path, status, section) => path === "/admin" && section === "parametres" }
 ];
@@ -28,7 +28,7 @@ function getContext(pathname, searchParams) {
     return { title: "Archive : dossier de l’ancienne activité", description: "Conservé pour l’historique et les obligations contractuelles. Aucune nouvelle prestation n’est proposée.", actions: [{ href: "/admin?section=archives", label: "Retour aux archives" }] };
   }
   const titles = {
-    produits: ["Produits", "Zero Limit ID, Zero Limit AI et Zero Limit TV : statut et accès."],
+    produits: ["Produits", "Zero Limit AI et Zero Limit TV : statut et accès ; comptes gérés par l’infrastructure d’identité."],
     contenus: ["Contenus", "Articles, ressources et actualités du site : statut éditorial, sans publication automatique."],
     maintenance: ["Maintenance", "État du site public, portée, prévisualisation explicite pour le propriétaire."],
     archives: ["Archives", "Dossiers de l’ancienne activité commerciale, conservés en lecture."],

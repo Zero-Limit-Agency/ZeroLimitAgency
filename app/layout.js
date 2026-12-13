@@ -5,7 +5,7 @@ export function generateMetadata() {
   return {
     metadataBase: new URL(process.env.SITE_ORIGIN || "https://zerolimit.agency"),
     title: { default: "Zero Limit — Beyond Every Limit", template: "%s · Zero Limit" },
-    description: "Zero Limit construit des produits pour l’esport professionnel : Zero Limit AI, Zero Limit TV et Zero Limit ID.",
+    description: "Zero Limit construit des produits pour l’esport professionnel : Zero Limit AI et Zero Limit TV.",
     manifest: "/manifest.webmanifest?v=5",
     // Par défaut tout est noindex : seules les pages publiques déclarent explicitement leur indexabilité (lib/seo/meta.js).
     robots: { index: false, follow: false },

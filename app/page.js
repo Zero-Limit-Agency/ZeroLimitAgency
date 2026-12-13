@@ -7,7 +7,7 @@ import { ld, organizationLd, pageMeta, resourcePath } from "@/lib/seo/meta";
 
 // L'état de maintenance est géré par le middleware (503 + Retry-After) : cette page ne connaît ni session ni rôle.
 export const revalidate = 3600; // régénérée toutes les heures : articles programmés et nouveautés
-export const metadata = pageMeta({ title: "Zero Limit — Beyond Every Limit", description: "Produits pour l’esport professionnel : Zero Limit AI, Zero Limit TV et Zero Limit ID. Nous commençons par Fortnite et l’Europe.", path: "/" });
+export const metadata = pageMeta({ title: "Zero Limit — Beyond Every Limit", description: "Produits pour l’esport professionnel : Zero Limit AI et Zero Limit TV. Nous commençons par Fortnite et l’Europe.", path: "/" });
 
 export default function HomePage() {
   const latest = publicArticles("fr").slice(0, 3);

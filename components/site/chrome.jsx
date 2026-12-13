@@ -16,11 +16,11 @@ export function SiteHeader({ current = "" }) {
         </Link>
         <nav className="zl-nav" aria-label="Navigation principale">
           {links}
-          <Link className="zl-btn" href="/connexion">Zero Limit ID</Link>
+          <Link className="zl-btn" href="/connexion">Se connecter</Link>
         </nav>
         <details className="zl-menu">
           <summary>Menu</summary>
-          <nav className="zl-menu-panel" aria-label="Navigation mobile">{links}<Link href="/connexion">Zero Limit ID</Link></nav>
+          <nav className="zl-menu-panel" aria-label="Navigation mobile">{links}<Link href="/connexion">Se connecter</Link></nav>
         </details>
       </div>
     </header>
@@ -33,7 +33,8 @@ export function SiteFooter() {
       <div className="zl-wrap">
         <div className="zl-grid">
           <div><strong>Zero Limit</strong><span>{SITE.tagline}</span></div>
-          <div><strong>Produits</strong><Link href="/produits">Zero Limit AI</Link><a href="https://tv.zerolimit.agency">Zero Limit TV</a><Link href="/connexion">Zero Limit ID</Link></div>
+          <div><strong>Produits</strong><Link href="/produits">Zero Limit AI</Link><a href="https://tv.zerolimit.agency">Zero Limit TV</a></div>
+          <div><strong>Suivre</strong><a href={SITE.social.x.href} rel="me noopener">{SITE.social.x.handle}</a><a href={SITE.social.tvX.href} rel="noopener">{SITE.social.tvX.handle}</a></div>
           <div><strong>Lire</strong><Link href="/ressources">Ressources</Link><Link href="/actualites">Actualités</Link><Link href="/a-propos">À propos</Link></div>
           <div><strong>Informations</strong>{LEGAL_LINKS.map(([l, h]) => <Link key={h} href={h}>{l}</Link>)}<Link href="/contact">Contact</Link></div>
         </div>

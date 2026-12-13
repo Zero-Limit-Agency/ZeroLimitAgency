@@ -2,7 +2,7 @@ import { SitePage, Breadcrumbs } from "@/components/site/chrome";
 import { ProductCard } from "@/components/site/product-card";
 import { PRODUCTS } from "@/lib/site/content";
 import { pageMeta } from "@/lib/seo/meta";
-export const metadata = pageMeta({ title: "Nos produits", description: "Zero Limit AI (en développement), Zero Limit TV (en ligne) et Zero Limit ID : statut réel, fonctionnalités disponibles et prochaines étapes.", path: "/produits" });
+export const metadata = pageMeta({ title: "Nos produits", description: "Zero Limit AI (en développement) et Zero Limit TV (en ligne) : statut réel, fonctionnalités disponibles et prochaines étapes.", path: "/produits" });
 export default function ProductsPage() {
   return (
     <SitePage current="/produits">

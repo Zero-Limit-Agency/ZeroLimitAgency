@@ -3,19 +3,19 @@ import { abs, robots } from "@/lib/seo/meta";
 
 export const metadata = {
   title: "Conditions générales d’utilisation",
-  description: "Conditions d’utilisation du site Zero Limit et du compte Zero Limit ID (brouillon en cours de validation).",
+  description: "Conditions d’utilisation du site Zero Limit et du compte (brouillon en cours de validation).",
   robots: robots(),
   alternates: { canonical: abs("/conditions-generales-d-utilisation") }
 };
 
-// BROUILLON : structure adaptée aux activités actuelles (Zero Limit AI, Zero Limit TV, Zero Limit ID). Les champs entre
+// BROUILLON : structure adaptée aux activités actuelles (Zero Limit AI, Zero Limit TV). Les champs entre
 // crochets sont à compléter par le fondateur. Ancienne version (Agency) archivée dans docs/rebuild/legal-agency-archive/.
 export default function Page() {
   return (
-    <LegalPageTemplate eyebrow="Informations légales" title="Conditions générales d’utilisation" lead="Règles d’utilisation du site et du compte Zero Limit ID." lastUpdated="13 décembre 2026 (brouillon)">
+    <LegalPageTemplate eyebrow="Informations légales" title="Conditions générales d’utilisation" lead="Règles d’utilisation du site et du compte." lastUpdated="13 décembre 2026 (brouillon)">
       <article className="legal-page-card">
         <h2>1. Objet</h2>
-        <p>Ces conditions encadrent l’utilisation du site Zero Limit et du compte Zero Limit ID. Les conditions propres à chaque produit (Zero Limit AI, Zero Limit TV) sont publiées avec ce produit.</p>
+        <p>Ces conditions encadrent l’utilisation du site Zero Limit et du compte. Les conditions propres à chaque produit (Zero Limit AI, Zero Limit TV) sont publiées avec ce produit.</p>
       </article>
       <article className="legal-page-card">
         <h2>2. Compte</h2>

@@ -192,7 +192,7 @@ export default async function AdminPage(props) {
             <div className="admin-actions admin-actions-inline"><Link className="button button-dark button-compact" href="/admin/tv">Ouvrir</Link></div>
           </article>
           <article className="admin-subpanel">
-            <small>Zero Limit ID</small>
+            <small>Comptes</small>
             <strong>Comptes, organisations, invitations</strong>
             <div className="admin-actions admin-actions-inline"><Link className="button button-dark button-compact" href="/owner">Ouvrir la console</Link></div>
           </article>

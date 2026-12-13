@@ -3,12 +3,12 @@ import { abs, robots } from "@/lib/seo/meta";
 
 export const metadata = {
   title: "Politique de confidentialité",
-  description: "Politique de confidentialité de Zero Limit : données traitées par le site, Zero Limit ID, Zero Limit TV et Zero Limit AI (brouillon en cours de validation).",
+  description: "Politique de confidentialité de Zero Limit : données traitées par le site, compte utilisateur, Zero Limit TV et Zero Limit AI (brouillon en cours de validation).",
   robots: robots(),
   alternates: { canonical: abs("/politique-de-confidentialite") }
 };
 
-// BROUILLON : structure adaptée aux activités actuelles (Zero Limit AI, Zero Limit TV, Zero Limit ID). Les champs entre
+// BROUILLON : structure adaptée aux activités actuelles (Zero Limit AI, Zero Limit TV). Les champs entre
 // crochets sont à compléter par le fondateur. Ancienne version (Agency) archivée dans docs/rebuild/legal-agency-archive/.
 export default function Page() {
   return (
@@ -22,7 +22,7 @@ export default function Page() {
         <p>La navigation sur le site peut donner lieu à une mesure d’audience technique (Vercel Analytics). [Durée de conservation et base légale — à compléter.]</p>
       </article>
       <article className="legal-page-card">
-        <h2>3. Zero Limit ID (compte)</h2>
+        <h2>3. Compte utilisateur</h2>
         <p>La création d’un compte traite notamment votre adresse e-mail, votre profil et vos appartenances à des espaces. Ces données servent à l’authentification et à la gestion des accès. [Sous-traitants, durées, droits — à compléter.]</p>
       </article>
       <article className="legal-page-card">
