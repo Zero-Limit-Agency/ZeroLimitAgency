@@ -60,7 +60,7 @@ Adaptation ajoutée : règles `.gitignore` renforcées pour éviter les fichiers
 - `.github/workflows/ci.yml` : build Next.js sur GitHub Actions.
 - `.github/dependabot.yml` : suivi des dépendances npm et GitHub Actions.
 - `.github/pull_request_template.md` : checklist PR orientée sécurité/cloud.
-- `.nvmrc` : runtime Node 20.
+- `.nvmrc` : runtime Node 24 (migré le 13/12/2026 ; Node 20 est en fin de support depuis le 30/04/2026).
 - `AGENTS.md` : règles pour Codex/GitHub Cloud.
 - `docs/cloud-deployment.md` : guide de déploiement cloud.
 

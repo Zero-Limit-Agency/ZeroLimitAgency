@@ -8,7 +8,7 @@ Le repo est maintenant préparé pour un flux GitHub -> Vercel :
 - GitHub Actions vérifie le build avec `npm ci` puis `npm run build`.
 - Vercel peut déployer automatiquement depuis GitHub.
 - Les secrets et variables réelles doivent être configurés dans Vercel, pas dans le repo.
-- Le runtime Node cible est `20`, défini dans `.nvmrc`.
+- Le runtime Node cible est `24` (LTS), défini dans `.nvmrc`.
 
 Voir aussi : [`docs/cloud-deployment.md`](docs/cloud-deployment.md).
 

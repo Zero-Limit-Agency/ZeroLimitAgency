@@ -12,7 +12,7 @@ Ce repo est prévu pour fonctionner avec une source de vérité GitHub et un dé
 
 ## Runtime
 
-- Node.js : version `20`, définie dans `.nvmrc`.
+- Node.js : version `24` (LTS), définie dans `.nvmrc` et `.node-version`.
 - Framework : Next.js App Router.
 - Package manager : npm avec `package-lock.json`.
 
