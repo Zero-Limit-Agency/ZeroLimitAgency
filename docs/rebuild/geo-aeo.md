@@ -24,3 +24,10 @@ Réponse directe en tête, définitions, tableaux, sources primaires datées, da
 
 ## Mesure
 Search Console (inclut les apparitions dans les fonctionnalités IA de Google), Bing Webmaster Tools (rapport AI Performance), vérifications manuelles datées. Rien n'est promis.
+
+## Vérification du 13/12/2026 (sources officielles via recherche ; pages non ouvertes directement, réseau restreint)
+- **OpenAI** (developers.openai.com/api/docs/bots) : `OAI-SearchBot` = recherche ChatGPT (le bloquer retire le site des réponses, pas des liens de navigation) ; `GPTBot` = entraînement ; `ChatGPT-User` = visites déclenchées par un utilisateur (robots.txt peut ne pas s'appliquer). Réglages indépendants.
+- **Google** : l'accès à la Recherche, AI Overviews et AI Mode dépend de **Googlebot** ; `Google-Extended` est un **jeton de produit** (pas un robot distinct) qui gouverne l'entraînement et le grounding des autres produits d'IA générative de Google, sans effet sur la Recherche ; `nosnippet`/`max-snippet` limitent l'usage en AI Overviews ; Google annonce (blog, octobre 2026) la prise en charge d'un jeton partagé de refus d'entraînement vers début 2027 — à réévaluer alors.
+- **Perplexity** (`PerplexityBot`) et **Bing** (`Bingbot`, rapport « AI Performance » de Bing Webmaster Tools) : fonctionnement déjà documenté plus haut ; la page officielle Bing n'a pas été relue dans cette session.
+- Politique implémentée (`app/robots.js`) : groupes spécifiques pour les robots de recherche **répétant** les chemins privés (un groupe spécifique remplace le groupe `*`) ; entraînement refusé par défaut (GPTBot, Google-Extended, CCBot) ; tout interdit hors production. Option A (actuelle) : recherche autorisée, entraînement refusé. Option B : tout autoriser (visibilité maximale, contenus réutilisables pour l'entraînement). Option C : recherche seule sans AI Overviews (`nosnippet`) — déconseillée. **Décision du fondateur.**
+- Rappel : robots.txt n'est pas une protection ; les zones privées restent protégées côté serveur.
