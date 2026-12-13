@@ -11,13 +11,13 @@ category: Esport Fortnite
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 valid_until: 2027-01-31
 tags: esport fortnite, fncs, compétition, règlement
 sources:
   - Fortnite Championship Series (FNCS) 2026 — Official Rules | https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-championship-series-fncs-2026-official-rules | Epic Games | 2026-12-11
   - Fortnite Championship Series (FNCS) Solos 2026 — Official Rules | https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-championship-series-fncs-solos-2026-official-rules | Epic Games | 2026-12-11
 ---
+<!-- VÉRIFICATION HUMAINE REQUISE AVANT PUBLICATION : cet article a été rédigé à partir d’extraits des pages officielles d’Epic Games (résultats de recherche du 11/12/2026), pas d’une lecture intégrale des règlements. Relire les règlements complets (région concernée) et mettre à jour `verified`. -->
 **En bref.** L’esport Fortnite s’organise autour de compétitions dont les règlements officiels sont publiés par **Epic Games**. Pour un professionnel, la règle d’or est simple : **le règlement officiel daté prime sur tout résumé**, y compris celui-ci. Les informations ci-dessous sont valables au 11 décembre 2026 et à revérifier avant toute décision.
 
 ## Qui fait quoi
@@ -45,6 +45,34 @@ Manager et agent, coach et analyste, community manager, dirigeant : voir le [gui
 ## Données et statistiques
 
 Il n’existe pas de « classement mondial » unique valable pour tous les usages. Un classement calculé sur un échantillon de relevés n’a de sens que pour cet échantillon ; voir [évaluer un joueur](/ressources/evaluer-un-joueur-fortnite-methode).
+
+## Suivre une saison en cinq gestes
+
+1. **Identifier** la compétition visée et la région dans la bibliothèque officielle de règlements.
+2. **Conserver** la version du règlement (date, langue, région) dans votre dossier.
+3. **Extraire** éligibilité, formats, qualifications, calendrier, sanctions.
+4. **Dater** chaque information reprise dans un rapport interne.
+5. **Revérifier** avant chaque décision engageante (recrutement, déplacement, communication).
+
+## Erreurs fréquentes
+
+| Erreur | Conséquence | Remède |
+|---|---|---|
+| Se fier à un résumé de réseau social | Information obsolète ou fausse | Revenir au règlement officiel |
+| Mélanger des régions | Comparaison faussée | Fixer la région du relevé |
+| Oublier la date de version | Décision fondée sur une règle périmée | Noter la date de chaque consultation |
+| Croire à un classement unique | Faux repère | Préciser l’échantillon et la source |
+
+## Types de sources à privilégier
+
+Règlements et annonces officielles de l’éditeur, pages officielles des compétitions, communiqués d’organisateurs. Les médias et les statistiques tierces aident à comprendre ; elles ne remplacent pas la source primaire.
+
+## Questions fréquentes
+
+**Existe-t-il un règlement unique pour tout Fortnite ?** Non : les règlements sont publiés par compétition et par région ; ils se complètent avec des règles générales de la compétition Fortnite.
+
+**À quelle fréquence relire les règles ?** À chaque nouvelle saison et avant tout engagement important ; cet article est valable jusqu’au 31 janvier 2027.
+
 
 ## À vérifier avant de s’appuyer sur cet article
 

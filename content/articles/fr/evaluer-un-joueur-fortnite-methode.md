@@ -55,6 +55,29 @@ Rôle dans l’équipe, niveau d’opposition, évolution récente, disponibilit
 | Placement moyen | Mesuré | À renseigner | À renseigner |
 | Esprit d’équipe | Apprécié | Entretien | À renseigner |
 
+## Exemple complet (fictif)
+
+Deux joueurs fictifs, même périmètre (solo, EU), même date de relevé.
+
+| | Joueur A | Joueur B |
+|---|---|---|
+| Matchs | 40 | 12 |
+| Victoires | 4 | 3 |
+| Éliminations | 96 | 30 |
+| Taux de victoire | 10 % | 25 % |
+| Éliminations par match | 2,4 | 2,5 |
+| Lecture | Échantillon correct, résultats stables | Échantillon faible : à confirmer |
+
+**Conclusion prudente** : B semble meilleur sur les chiffres bruts, mais 12 matchs ne permettent pas de conclure. On classe B « à confirmer », on planifie un nouveau relevé et on garde A comme référence fiable. *(Chiffres inventés pour illustrer la méthode ; aucun joueur réel.)*
+
+## Check-list avant de présenter une évaluation
+
+- Périmètre écrit (mode, région, période).
+- Source et date pour chaque chiffre.
+- Taille d’échantillon indiquée.
+- Mesuré et apprécié séparés.
+- Limites et prochaines étapes notées.
+
 ## Limites
 
 Aucun relevé ne remplace un échange avec le joueur et son entourage. Un classement établi sur un échantillon n’est pas un classement mondial.

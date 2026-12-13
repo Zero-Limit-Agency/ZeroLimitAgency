@@ -42,6 +42,8 @@ try {
   const robots = await (await get("/robots.txt")).text();
   assert.match(robots, /OAI-SearchBot/);
   assert.match(robots, /Disallow: \/admin/);
+  assert.match(robots, /User-Agent: GPTBot\s+Disallow: \//i, "robots d'entraînement refusés par défaut");
+  assert.match(robots, /User-Agent: OAI-SearchBot\s+Allow: \//i, "robot de recherche OpenAI autorisé");
   const sitemap = await (await get("/sitemap.xml")).text();
   assert.doesNotMatch(sitemap, /learn-youtube|dropmap|conditions-generales-de-vente|politique-de-remboursement|ressources\/ia-et/);
   assert.match(sitemap, /zerolimit\.test\/produits/);

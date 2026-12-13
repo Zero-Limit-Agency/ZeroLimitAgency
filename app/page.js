@@ -3,9 +3,10 @@ import { SitePage } from "@/components/site/chrome";
 import { ProductCard } from "@/components/site/product-card";
 import { HOME, PRODUCTS, SITE } from "@/lib/site/content";
 import { publicArticles } from "@/lib/content/store";
-import { abs, ld, organizationLd, pageMeta, resourcePath } from "@/lib/seo/meta";
+import { ld, organizationLd, pageMeta, resourcePath } from "@/lib/seo/meta";
 
 // L'état de maintenance est géré par le middleware (503 + Retry-After) : cette page ne connaît ni session ni rôle.
+export const revalidate = 3600; // régénérée toutes les heures : articles programmés et nouveautés
 export const metadata = pageMeta({ title: "Zero Limit — Beyond Every Limit", description: "Produits pour l’esport professionnel : Zero Limit AI, Zero Limit TV et Zero Limit ID. Nous commençons par Fortnite et l’Europe.", path: "/" });
 
 export default function HomePage() {
@@ -45,7 +46,7 @@ export default function HomePage() {
       </section>
       <section className="zl-section" aria-labelledby="contact">
         <h2 id="contact">Nous contacter</h2>
-        <p>Partenariats, presse ou questions sur nos produits : <Link href="/contact">écrivez-nous</Link>. <span className="zl-meta">{abs("/")}</span></p>
+        <p>Partenariats, presse ou questions sur nos produits : <Link href="/contact">écrivez-nous</Link>.</p>
       </section>
     </SitePage>
   );

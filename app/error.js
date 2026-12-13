@@ -6,7 +6,7 @@ export default function ErrorPage({ reset }) {
   return (
     <main className="error-page-shell">
       <section className="error-page-card" aria-labelledby="error-page-title">
-        <img className="error-page-logo" src="/assets/zero-limit-logo.png" alt="Zero Limit" />
+        <img className="error-page-logo" src="/assets/logo.jpg" alt="Zero Limit" />
         <p className="eyebrow">Erreur</p>
         <h1 id="error-page-title">Une erreur est survenue.</h1>
         <p>

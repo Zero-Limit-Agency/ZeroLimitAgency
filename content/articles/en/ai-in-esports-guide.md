@@ -10,6 +10,7 @@ kind: pillar
 category: Artificial intelligence
 author: Zero Limit team
 ai_assisted: true
+valid_until: 2027-03-31
 written: 2026-12-11
 verified: 2026-12-11
 tags: ai esports, ai assistant, method, methode-originale

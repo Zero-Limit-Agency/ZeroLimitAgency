@@ -12,12 +12,12 @@ pillar: esport-fortnite-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 valid_until: 2027-01-31
 tags: régions, comparabilité, eu, nac, asia, br
 sources:
   - Fortnite Championship Series (FNCS) 2026 — Official Rules | https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-championship-series-fncs-2026-official-rules | Epic Games | 2026-12-11
 ---
+<!-- VÉRIFICATION HUMAINE REQUISE AVANT PUBLICATION : cet article a été rédigé à partir d’extraits des pages officielles d’Epic Games (résultats de recherche du 11/12/2026), pas d’une lecture intégrale des règlements. Relire les règlements complets (région concernée) et mettre à jour `verified`. -->
 **Réponse directe.** Les règlements officiels de Fortnite sont consultables **par région** (les adresses de pages d’Epic contiennent des codes tels que EU, NAC, ASIA ou BR). Une région n’est pas un simple filtre géographique : elle peut influencer les conditions de participation et les qualifications. Pour vos analyses, elle fait partie du **périmètre** à fixer.
 
 ## Pourquoi la région change vos conclusions

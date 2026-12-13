@@ -16,7 +16,8 @@
     "test:e2e:entry": "node tests/e2e/account-space-entry.mjs",
     "test:e2e:core": "node tests/e2e/core-reliability.mjs",
     "test:e2e:tv": "node tests/e2e/tv-editorial.mjs",
-    "test:e2e:site": "node tests/e2e/site-maintenance.mjs"
+    "test:e2e:site": "node tests/e2e/site-maintenance.mjs",
+    "test:e2e:articles": "node tests/e2e/site-articles.mjs"
   },
   "dependencies": {
     "@fontsource/allison": "^5.3.1",

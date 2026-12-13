@@ -12,14 +12,14 @@ pillar: esport-fortnite-guide
 author: Équipe Zero Limit
 ai_assisted: true
 written: 2026-12-11
-verified: 2026-12-11
 valid_until: 2027-01-31
 tags: fncs, règlement, divisions, qualification
 sources:
   - Fortnite Championship Series (FNCS) 2026 — Official Rules | https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-championship-series-fncs-2026-official-rules | Epic Games | 2026-12-11
   - Fortnite Championship Series (FNCS) Solos 2026 — Official Rules | https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-championship-series-fncs-solos-2026-official-rules | Epic Games | 2026-12-11
 ---
-**Réponse directe.** Les FNCS (Fortnite Championship Series) sont la série de compétitions officielle organisée par Epic Games. Leur fonctionnement exact est défini, saison par saison, dans des **règlements officiels** ; cet article explique comment les lire, sans les remplacer. Informations vérifiées le 11 décembre 2026 ; valables jusqu’à revérification (fin janvier 2027).
+<!-- VÉRIFICATION HUMAINE REQUISE AVANT PUBLICATION : cet article a été rédigé à partir d’extraits des pages officielles d’Epic Games (résultats de recherche du 11/12/2026), pas d’une lecture intégrale des règlements. Relire les règlements complets (région concernée) et mettre à jour `verified`. -->
+**Réponse directe.** Les FNCS (Fortnite Championship Series) sont la série de compétitions officielle organisée par Epic Games. Leur fonctionnement exact est défini, saison par saison, dans des **règlements officiels** ; cet article explique comment les lire, sans les remplacer. Informations relevées le 11 décembre 2026 dans des extraits des pages officielles (relecture intégrale du règlement à faire) ; valables jusqu’à revérification (fin janvier 2027).
 
 ## Ce que montre la lecture du règlement 2026
 
