@@ -1,8 +1,9 @@
 import { LegalPageTemplate } from "@/components/legal/legal-page-template";
 
 export const metadata = {
-  title: "Conditions générales de vente | Zero Limit Agency",
-  description: "Conditions générales applicables aux prestations proposées par Zero Limit Agency."
+  title: "Archive — Conditions générales de vente",
+  description: "Conditions générales applicables aux prestations proposées par Zero Limit.",
+  robots: { index: false, follow: false }
 };
 
 const LAST_UPDATED = "8 mai 2026 à 19:26";
@@ -10,6 +11,7 @@ const LAST_UPDATED = "8 mai 2026 à 19:26";
 export default function ConditionsGeneralesVentePage() {
   return (
     <LegalPageTemplate
+      archive
       eyebrow="Site"
       title="Conditions générales de vente (CGV)"
       lead="Les présentes CGV précisent le cadre applicable aux échanges commerciaux éventuellement initiés à partir du site Zero Limit Agency."

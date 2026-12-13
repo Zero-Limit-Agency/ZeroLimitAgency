@@ -2,16 +2,15 @@ import { requireOwnerPage } from "@/lib/auth/admin-page";
 import Link from "next/link";
 import { GlobalMarketEditor } from "@/components/admin/global-market-editor";
 import { MaintenanceModeEditor } from "@/components/admin/maintenance-mode-editor";
-import { SiteContentEditor } from "@/components/admin/site-content-editor";
 import { SupportChannelsEditor } from "@/components/admin/support-channels-editor";
-import { YoutubeTrainingSettingsEditor } from "@/components/admin/youtube-training-settings-editor";
-import { getYoutubeTrainingSettings } from "@/lib/learn-youtube/settings";
 import { getMaintenanceModeState } from "@/lib/maintenance";
 import { normalizeSiteContent } from "@/lib/site-content";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { loadAll } from "@/lib/content/store";
+import { PRODUCTS } from "@/lib/site/content";
 
 export const metadata = {
-  title: "Administration | Zero Limit Agency"
+  title: "Administration | Zero Limit"
 };
 
 function buildDisplayName(application) {
@@ -163,131 +162,109 @@ function AdminSection({ eyebrow, title, note, items, kind }) {
 export default async function AdminPage(props) {
   await requireOwnerPage();
   const searchParams = await props.searchParams;
+  const section = ["produits", "contenus", "maintenance", "archives", "parametres"].includes(searchParams?.section)
+    ? searchParams.section
+    : searchParams?.status
+      ? "archives"
+      : "vue";
   const adminClient = createSupabaseAdminClient();
-  const result = await adminClient.applications.list();
-  const globalMarketResult = await adminClient.globalMarketSettings.get();
-  const siteContentResult = await adminClient.globalSiteSettings.get();
   const maintenanceSettings = await getMaintenanceModeState(adminClient);
-  const youtubeTrainingSettings = await getYoutubeTrainingSettings(adminClient);
-  const applications = result.ok && Array.isArray(result.data) ? result.data : [];
-  const globalMarketSettings =
-    globalMarketResult.ok && Array.isArray(globalMarketResult.data) && globalMarketResult.data.length > 0
-      ? globalMarketResult.data[0]?.settings || {}
-      : {};
-  const globalSiteSettings =
-    siteContentResult.ok && Array.isArray(siteContentResult.data) && siteContentResult.data.length > 0
-      ? normalizeSiteContent(siteContentResult.data[0]?.settings || {})
-      : undefined;
-  const activeFilter = ["pending_review", "approved", "rejected"].includes(searchParams?.status)
-    ? searchParams.status
-    : "all";
+  const articles = loadAll();
+  const byStatus = (status) => articles.filter((a) => a.status === status).length;
 
-  const pendingApplications = applications.filter((application) => application.status === "pending_review");
-  const rejectedApplications = applications.filter((application) => application.status === "rejected");
-  const approvedApplications = applications.filter((application) => application.status === "approved");
-
-  return (
-    <>
+  if (section === "vue" || section === "produits") {
+    return (
+      <>
         <section className="admin-overview-grid">
           <article className="admin-subpanel">
-            <small>En attente</small>
-            <strong>{pendingApplications.length}</strong>
-            <p className="admin-inline-note">Demandes à traiter avant toute décision.</p>
+            <small>Maintenance du site</small>
+            <strong>{maintenanceSettings.enabled ? (maintenanceSettings.scope === "partial" ? "Active (partielle)" : "Active") : "Désactivée"}</strong>
+            <div className="admin-actions admin-actions-inline"><Link className="button button-dark button-compact" href="/admin?section=maintenance">Gérer</Link></div>
           </article>
           <article className="admin-subpanel">
-            <small>Refusés</small>
-            <strong>{rejectedApplications.length}</strong>
-            <p className="admin-inline-note">Dossiers refusés, sortis du traitement actif.</p>
+            <small>Contenus du site</small>
+            <strong>{byStatus("published")} publié(s) · {byStatus("draft") + byStatus("review") + byStatus("approved")} en préparation</strong>
+            <div className="admin-actions admin-actions-inline"><Link className="button button-dark button-compact" href="/admin?section=contenus">Voir</Link></div>
           </article>
           <article className="admin-subpanel">
-            <small>Clients</small>
-            <strong>{approvedApplications.length}</strong>
-            <p className="admin-inline-note">Dossiers validés et gérés comme vrais clients.</p>
+            <small>Zero Limit TV</small>
+            <strong>Espace éditorial</strong>
+            <div className="admin-actions admin-actions-inline"><Link className="button button-dark button-compact" href="/admin/tv">Ouvrir</Link></div>
           </article>
           <article className="admin-subpanel">
-            <small>DropMap</small>
-            <strong>Confidentiel</strong>
-            <p className="admin-inline-note">Pilotez la visibilité privée, maintenance ou publique de /dropmap.</p>
-            <div className="admin-actions admin-actions-inline">
-              <Link className="button button-dark button-compact" href="/admin/dropmap">
-                Réglages DropMap
-              </Link>
-            </div>
-          </article>
-          <article className="admin-subpanel">
-            <small>Formation</small>
-            <strong>YouTube</strong>
-            <p className="admin-inline-note">Gérez le catalogue, les ressources et les accès formation.</p>
-            <div className="admin-actions admin-actions-inline">
-              <Link className="button button-dark button-compact" href="/admin/formations">
-                Catalogue formation
-              </Link>
-            </div>
+            <small>Comptes</small>
+            <strong>Comptes, organisations, invitations</strong>
+            <div className="admin-actions admin-actions-inline"><Link className="button button-dark button-compact" href="/owner">Ouvrir la console</Link></div>
           </article>
         </section>
+        <section className="admin-panel">
+          <div className="admin-panel-heading"><div><p className="eyebrow">Produits</p><h2>Statut des produits</h2><p className="admin-inline-note">Les statuts affichés sur le site public viennent de lib/site/content.js ; Zero Limit AI n’est pas disponible commercialement.</p></div></div>
+          <div className="admin-list">
+            {PRODUCTS.map((p) => (
+              <article className="admin-list-card" key={p.slug}>
+                <div className="admin-list-copy"><h2>{p.name}</h2><p>{p.status}</p></div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </>
+    );
+  }
 
-        <nav className="admin-filters" aria-label="Filtres administration">
-          <Link className={`admin-filter-chip${activeFilter === "all" ? " is-active" : ""}`} href="/admin">
-            Tout afficher
-          </Link>
-          <Link
-            className={`admin-filter-chip${activeFilter === "pending_review" ? " is-active" : ""}`}
-            href="/admin?status=pending_review"
-          >
-            En attente
-          </Link>
-          <Link
-            className={`admin-filter-chip${activeFilter === "rejected" ? " is-active" : ""}`}
-            href="/admin?status=rejected"
-          >
-            Refusés
-          </Link>
-          <Link
-            className={`admin-filter-chip${activeFilter === "approved" ? " is-active" : ""}`}
-            href="/admin?status=approved"
-          >
-            Clients
-          </Link>
-        </nav>
+  if (section === "maintenance") {
+    return <div className="admin-sections"><MaintenanceModeEditor initialSettings={maintenanceSettings} /></div>;
+  }
 
-        <div className="admin-sections">
-          <MaintenanceModeEditor initialSettings={maintenanceSettings} />
-          <Link className="button button-dark" href="/admin/tv">Administration Zero Limit TV</Link>
-          <YoutubeTrainingSettingsEditor initialSettings={youtubeTrainingSettings} />
-          <SupportChannelsEditor initialSettings={globalSiteSettings?.support} />
-          <SiteContentEditor initialSettings={globalSiteSettings} />
-          <GlobalMarketEditor initialSettings={globalMarketSettings} />
-
-          {(activeFilter === "all" || activeFilter === "pending_review") && (
-            <AdminSection
-              eyebrow="En attente"
-              title="Demandes à traiter"
-              note="Les demandes présentes ici sont les seules encore actives côté revue."
-              items={pendingApplications}
-              kind="pending_review"
-            />
-          )}
-
-          {(activeFilter === "all" || activeFilter === "rejected") && (
-            <AdminSection
-              eyebrow="Refusés"
-              title="Demandes refusées"
-              note="Ces dossiers restent en base, mais ne doivent plus apparaître comme des demandes à traiter."
-              items={rejectedApplications}
-              kind="rejected"
-            />
-          )}
-
-          {(activeFilter === "all" || activeFilter === "approved") && (
-            <AdminSection
-              eyebrow="Clients"
-              title="Clients validés"
-              note="Une demande acceptée quitte l'attente et rejoint cette section comme client."
-              items={approvedApplications}
-              kind="clients"
-            />
-          )}
+  if (section === "contenus") {
+    return (
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><p className="eyebrow">Contenus</p><h2>Articles et ressources</h2><p className="admin-inline-note">Publier = passer `status: published` (avec relecteur, date de vérification et de publication) dans une pull request relue. Aucun contenu n’est public avant cela.</p></div></div>
+        <div className="admin-list">
+          {articles.map((a) => (
+            <article className="admin-list-card" key={a.lang + a.slug}>
+              <div className="admin-list-copy">
+                <small>{a.lang.toUpperCase()} · {a.category}</small>
+                <h2>{a.title}</h2>
+                <p>Statut : <strong>{a.status}</strong>{a.problems.length ? ` · à corriger : ${a.problems.join(", ")}` : ""}{a.validUntil ? ` · valable jusqu’au ${a.validUntil}` : ""}</p>
+              </div>
+            </article>
+          ))}
         </div>
-    </>
+      </section>
+    );
+  }
+
+  if (section === "parametres") {
+    const siteContentResult = await adminClient.globalSiteSettings.get();
+    const globalMarketResult = await adminClient.globalMarketSettings.get();
+    const settings = siteContentResult.ok && Array.isArray(siteContentResult.data) && siteContentResult.data.length > 0 ? normalizeSiteContent(siteContentResult.data[0]?.settings || {}) : undefined;
+    const market = globalMarketResult.ok && Array.isArray(globalMarketResult.data) && globalMarketResult.data.length > 0 ? globalMarketResult.data[0]?.settings || {} : {};
+    return (
+      <div className="admin-sections">
+        <SupportChannelsEditor initialSettings={settings?.support} />
+        <GlobalMarketEditor initialSettings={market} />
+      </div>
+    );
+  }
+
+  // Archives : dossiers de l'ancienne activité commerciale, conservés en lecture (obligations contractuelles).
+  const result = await adminClient.applications.list();
+  const applications = result.ok && Array.isArray(result.data) ? result.data : [];
+  const activeFilter = ["pending_review", "approved", "rejected"].includes(searchParams?.status) ? searchParams.status : "all";
+  const pending = applications.filter((a) => a.status === "pending_review");
+  const rejected = applications.filter((a) => a.status === "rejected");
+  const approved = applications.filter((a) => a.status === "approved");
+  return (
+    <div className="admin-sections">
+      <p className="admin-inline-note">Archives de l’ancienne activité : aucune nouvelle prestation n’est proposée. Ces dossiers sont conservés pour l’historique et les obligations contractuelles.</p>
+      <nav className="admin-filters" aria-label="Filtres des archives">
+        {[["all", "Tout"], ["pending_review", "En attente"], ["rejected", "Refusés"], ["approved", "Clients"]].map(([k, l]) => (
+          <Link key={k} className={`admin-filter-chip${activeFilter === k ? " is-active" : ""}`} href={k === "all" ? "/admin?section=archives" : `/admin?status=${k}`}>{l}</Link>
+        ))}
+      </nav>
+      {(activeFilter === "all" || activeFilter === "pending_review") && <AdminSection eyebrow="En attente" title="Demandes historiques" note="Demandes reçues avant l’abandon de l’activité." items={pending} kind="pending_review" />}
+      {(activeFilter === "all" || activeFilter === "rejected") && <AdminSection eyebrow="Refusés" title="Demandes refusées" note="Conservées pour l’historique." items={rejected} kind="rejected" />}
+      {(activeFilter === "all" || activeFilter === "approved") && <AdminSection eyebrow="Clients" title="Anciens clients" note="Accès contractuels conservés." items={approved} kind="clients" />}
+    </div>
   );
 }

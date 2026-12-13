@@ -118,7 +118,7 @@ export function PasswordSetupForm() {
     return (
       <div className="auth-form">
         <p className="auth-feedback auth-feedback-error">
-          Le lien d'activation est manquant, incomplet ou expiré. Revenez vers Zero Limit Agency
+          Le lien d'activation est manquant, incomplet ou expiré. Revenez vers Zero Limit
           pour recevoir un nouvel email d'accès.
         </p>
       </div>

@@ -1,9 +1,11 @@
+import { robots } from "@/lib/seo/meta";
 import Link from "next/link";
 import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
 
 export const metadata = {
-  title: "Support du bot Discord | Zero Limit Agency",
-  description: "Contacts officiels pour le support du bot Discord Zero Limit Agency.",
+  robots: robots(),
+  title: "Support du bot Discord | Zero Limit",
+  description: "Contacts officiels pour le support du bot Discord Zero Limit.",
   alternates: { canonical: "https://zerolimit.agency/discord/support" }
 };
 
@@ -14,7 +16,7 @@ export default function DiscordSupportPage() {
         <div className="container legal-page-stack">
           <div className="legal-page-header">
             <p className="eyebrow">Bot Discord</p>
-            <h1>Support du bot Discord Zero Limit Agency</h1>
+            <h1>Support du bot Discord Zero Limit</h1>
             <p className="legal-page-lead">Utilisez ces contacts pour une question, un dysfonctionnement, une demande de retrait ou une demande liée aux données personnelles.</p>
           </div>
           <article className="legal-page-card">

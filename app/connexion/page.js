@@ -7,7 +7,7 @@ import { getClientSession } from "@/lib/auth/client-auth";
 import { productAccess } from "@/lib/auth/product-access";
 import { teamInvitationReturnPath } from "@/lib/security/internal-return-url";
 
-export const metadata = { title: "Connexion | Zero Limit ID" };
+export const metadata = { title: "Se connecter | Zero Limit" };
 
 export default async function ConnexionPage(props) {
   const searchParams = await props.searchParams;
@@ -20,7 +20,7 @@ export default async function ConnexionPage(props) {
     const legacy = await getAuthorizedClientAccess(session.user);
     redirect(legacy?.application_id ? "/espace-client" : next);
   }
-  return <IdentityShell current title="Heureux de vous revoir." subtitle="Connectez-vous à votre Zero Limit ID pour retrouver vos espaces et invitations.">
+  return <IdentityShell current title="Heureux de vous revoir." subtitle="Connectez-vous pour retrouver vos espaces et invitations.">
     <IdentityAuthForm mode="login" redirectTo={next} />
   </IdentityShell>;
 }

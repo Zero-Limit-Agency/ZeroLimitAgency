@@ -1,9 +1,11 @@
+import { robots } from "@/lib/seo/meta";
 import Link from "next/link";
 import { LegalPageTemplate } from "@/components/legal/legal-page-template";
 import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
 
 export const metadata = {
-  title: "Politique de confidentialité du bot Discord | Zero Limit Agency",
+  robots: robots(),
+  title: "Politique de confidentialité du bot Discord | Zero Limit",
   alternates: { canonical: "https://zerolimit.agency/discord/privacy" }
 };
 
@@ -11,8 +13,8 @@ export default function DiscordPrivacyPage() {
   return (
     <LegalPageTemplate
       eyebrow="Bot Discord"
-      title="Politique de confidentialité du bot Discord Zero Limit Agency"
-      lead="Cette politique décrit les données susceptibles d’être traitées par l’application Discord de Zero Limit Agency. Le dépôt technique du bot n’est pas présent dans ce repository site : les éléments opérationnels doivent être confirmés avant validation juridique finale."
+      title="Politique de confidentialité du bot Discord Zero Limit"
+      lead="Cette politique décrit les données susceptibles d’être traitées par l’application Discord de Zero Limit. Le dépôt technique du bot n’est pas présent dans ce repository site : les éléments opérationnels doivent être confirmés avant validation juridique finale."
       lastUpdated={DISCORD_BOT_CONFIG.legalLastUpdated}
     >
       <article className="legal-page-card legal-page-note">
@@ -38,11 +40,11 @@ export default function DiscordPrivacyPage() {
       </article>
       <article className="legal-page-card">
         <h2>5. Partage et sous-traitants</h2>
-        <p>Les données nécessaires transitent par Discord. L’hébergement du site est prévu pour le domaine officiel Zero Limit Agency. Les autres prestataires éventuels du bot, comme hébergeur, base de données, service d’intelligence artificielle ou monitoring, doivent être listés uniquement après audit de l’infrastructure réelle. Les données du bot ne sont pas vendues à des annonceurs.</p>
+        <p>Les données nécessaires transitent par Discord. L’hébergement du site est prévu pour le domaine officiel Zero Limit. Les autres prestataires éventuels du bot, comme hébergeur, base de données, service d’intelligence artificielle ou monitoring, doivent être listés uniquement après audit de l’infrastructure réelle. Les données du bot ne sont pas vendues à des annonceurs.</p>
       </article>
       <article className="legal-page-card">
         <h2>6. Sécurité</h2>
-        <p>Zero Limit Agency applique des mesures générales de sécurité : limitation des accès, usage de variables d’environnement pour les secrets, contrôle des permissions Discord, journaux techniques, mises à jour et prévention des abus. Aucun token Discord, clé API, secret ou identifiant sensible interne ne doit être publié.</p>
+        <p>Zero Limit applique des mesures générales de sécurité : limitation des accès, usage de variables d’environnement pour les secrets, contrôle des permissions Discord, journaux techniques, mises à jour et prévention des abus. Aucun token Discord, clé API, secret ou identifiant sensible interne ne doit être publié.</p>
       </article>
       <article className="legal-page-card">
         <h2>7. Droits et demandes</h2>

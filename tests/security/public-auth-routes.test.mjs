@@ -30,7 +30,7 @@ test("legacy redirects preserve required state, filter unknown values and refuse
 });
 
 test("public login affordances use the canonical route and expose no admin entry", () => {
-  for (const path of ["components/marketing/public-chrome.jsx", "components/marketing/navbar.jsx"]) {
+  for (const path of ["components/site/chrome.jsx"]) {
     assert.match(readFileSync(path, "utf8"), /\/connexion/);
     assert.doesNotMatch(readFileSync(path, "utf8"), /\/identite\/connexion/);
   }

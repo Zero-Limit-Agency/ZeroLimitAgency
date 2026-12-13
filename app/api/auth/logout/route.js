@@ -10,5 +10,6 @@ export async function POST(request) {
   const response = NextResponse.redirect(new URL("/connexion", request.url), 303);
 
   clearClientAuthCookies(response);
+  response.cookies.set("zl_site_preview", "", { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 });
   return response;
 }

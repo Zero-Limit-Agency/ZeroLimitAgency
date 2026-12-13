@@ -1,10 +1,12 @@
+import { robots } from "@/lib/seo/meta";
 import Link from "next/link";
 import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
 
 export const metadata = {
-  title: "Bot Discord | Zero Limit Agency",
+  robots: robots(),
+  title: "Bot Discord | Zero Limit",
   description:
-    "Découvrez le bot Discord développé par Zero Limit Agency pour concevoir et organiser des serveurs Discord.",
+    "Découvrez le bot Discord développé par Zero Limit pour concevoir et organiser des serveurs Discord.",
   alternates: { canonical: "https://zerolimit.agency/discord" }
 };
 
@@ -34,7 +36,7 @@ export default function DiscordBotPage() {
           <div className="discord-hero-copy">
             <p className="eyebrow">Application Discord officielle</p>
             <h1>{DISCORD_BOT_CONFIG.name}</h1>
-            <p className="discord-hero-kicker">Un bot développé par Zero Limit Agency</p>
+            <p className="discord-hero-kicker">Un bot développé par Zero Limit</p>
             <p className="discord-hero-lead">{DISCORD_BOT_CONFIG.description}</p>
             <div className="discord-actions" aria-label="Actions principales du bot Discord">
               {inviteUrl ? (
@@ -91,7 +93,7 @@ export default function DiscordBotPage() {
               responsables des commandes, des permissions et des changements demandés.
             </p>
             <p>
-              Cette application est développée par Zero Limit Agency. Elle n’est pas présentée comme
+              Cette application est développée par Zero Limit. Elle n’est pas présentée comme
               affiliée, sponsorisée ou approuvée officiellement par Discord.
             </p>
           </article>
@@ -105,7 +107,7 @@ export default function DiscordBotPage() {
             <Link href="/discord/terms">Conditions d’utilisation</Link>
             <Link href="/discord/privacy">Politique de confidentialité</Link>
             <Link href="/discord/support">Contact</Link>
-            <Link href="/">Site principal Zero Limit Agency</Link>
+            <Link href="/">Site principal Zero Limit</Link>
           </nav>
         </div>
       </section>

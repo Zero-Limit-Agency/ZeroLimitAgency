@@ -41,7 +41,7 @@ email link: the existing model stores token hashes, not recoverable plaintext.
 
 ## Reproducing QA
 
-Use Node 20 (`.nvmrc`), `npm ci`, and `npm test`. Run `npm run build`.
+Use Node 24 (`.nvmrc`), `npm ci`, and `npm test`. Run `npm run build`.
 For browser integration, install Chromium with `npx playwright install chromium`
 and run `npm run test:e2e:entry`. The runner builds and starts the production Next
 application against an isolated local Supabase HTTP fixture and checks both

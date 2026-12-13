@@ -1,8 +1,9 @@
 import { LegalPageTemplate } from "@/components/legal/legal-page-template";
 
 export const metadata = {
-  title: "Politique de remboursement | Zero Limit Agency",
-  description: "Conditions et modalités de remboursement applicables aux prestations Zero Limit Agency."
+  title: "Archive — Politique de remboursement",
+  description: "Conditions et modalités de remboursement applicables aux prestations Zero Limit.",
+  robots: { index: false, follow: false }
 };
 
 const LAST_UPDATED = "8 mai 2026 à 19:28";
@@ -10,6 +11,7 @@ const LAST_UPDATED = "8 mai 2026 à 19:28";
 export default function PolitiqueRemboursementPage() {
   return (
     <LegalPageTemplate
+      archive
       eyebrow="Site"
       title="Politique de remboursement"
       lead="Cette page explique les conditions applicables aux éventuelles demandes d’annulation ou de remboursement liées aux échanges, formations, accompagnements ou prestations présentés par Zero Limit Agency."

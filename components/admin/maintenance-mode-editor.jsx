@@ -15,6 +15,22 @@ export function MaintenanceModeEditor({ initialSettings = DEFAULT_MAINTENANCE_SE
     }));
   }
 
+  // La prévisualisation n'affecte que ce navigateur (cookie signé, 1 h) : la maintenance reste active pour tous.
+  async function preview(action) {
+    setState({ status: "loading", message: "..." });
+    const response = await fetch("/api/admin/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action })
+    });
+    const result = await response.json().catch(() => null);
+    setState(
+      response.ok && result?.success
+        ? { status: "success", message: action === "start" ? "Prévisualisation active pendant 1 h sur ce navigateur ; la maintenance reste active pour les autres visiteurs." : "Affichage public rétabli sur ce navigateur." }
+        : { status: "error", message: result?.error || "Action impossible." }
+    );
+  }
+
   async function handleSave() {
     setState({
       status: "loading",
@@ -55,9 +71,9 @@ export function MaintenanceModeEditor({ initialSettings = DEFAULT_MAINTENANCE_SE
       <div className="admin-panel-heading">
         <div>
           <p className="eyebrow">Maintenance</p>
-          <h2>Maintenance Zero Limit Agency</h2>
+          <h2>Maintenance du site Zero Limit</h2>
           <p className="admin-inline-note">
-            Le site public affiche un écran de maintenance, mais l'administration continue de fonctionner.
+            Le site public affiche un écran de maintenance (statut 503) pour tous les visiteurs, administrateurs compris ; l'administration et la connexion restent accessibles. La maintenance de Zero Limit TV est indépendante.
           </p>
         </div>
       </div>
@@ -93,6 +109,14 @@ export function MaintenanceModeEditor({ initialSettings = DEFAULT_MAINTENANCE_SE
         </label>
 
         <label className="auth-field admin-field-full">
+          <span>Portée</span>
+          <select value={form.scope} onChange={(event) => updateField("scope", event.target.value)}>
+            <option value="all">Tout le site public</option>
+            <option value="partial">Partielle : ressources, actualités, à propos, produits et mentions légales restent accessibles</option>
+          </select>
+        </label>
+
+        <label className="auth-field admin-field-full">
           <span>Titre</span>
           <input value={form.title} onChange={(event) => updateField("title", event.target.value)} />
         </label>
@@ -114,6 +138,8 @@ export function MaintenanceModeEditor({ initialSettings = DEFAULT_MAINTENANCE_SE
       </div>
 
       <div className="admin-actions">
+        <button className="button button-secondary" type="button" onClick={() => preview("start")}>Prévisualiser le site (1 h, ce navigateur)</button>
+        <button className="button button-secondary" type="button" onClick={() => preview("stop")}>Revenir à l'affichage public</button>
         <button className="button button-primary" type="button" onClick={handleSave} disabled={state.status === "loading"}>
           {state.status === "loading" ? "Enregistrement..." : "Enregistrer le mode maintenance"}
         </button>

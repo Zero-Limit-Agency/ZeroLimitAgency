@@ -28,7 +28,7 @@ export function IdentityAuthForm({ mode, redirectTo = "/espace?entree=1" }) {
     <div className="identity-field"><label htmlFor="identity-email">Adresse email</label><input id="identity-email" name="email" type="email" autoComplete="email" required /></div>
     <PasswordField label="Mot de passe" name="password" minLength={8} autoComplete={signup ? "new-password" : "current-password"} required />
     {signup && <><PasswordField label="Confirmer le mot de passe" name="confirmPassword" minLength={8} autoComplete="new-password" required /><label className="identity-check"><input name="terms" type="checkbox" required /><span>J’accepte les <Link href="/conditions-generales-d-utilisation">conditions d’utilisation</Link> et la <Link href="/politique-de-confidentialite">politique de confidentialité</Link>.</span></label></>}
-    <button className="button button-primary" disabled={state.status === "loading"}>{state.status === "loading" ? "Patientez…" : signup ? "Créer mon Zero Limit ID" : "Se connecter"}</button>
+    <button className="button button-primary" disabled={state.status === "loading"}>{state.status === "loading" ? "Patientez…" : signup ? "Créer mon compte" : "Se connecter"}</button>
     <p className={`identity-feedback ${state.status}`} role="status">{state.message}</p>
     {!signup && <Link className="auth-inline-link" href="/mot-de-passe-oublie">Mot de passe oublié ?</Link>}
     <Link className="auth-inline-link" href={`${signup ? "/connexion" : "/inscription"}${redirectTo.startsWith("/invitation/team/") ? `?next=${encodeURIComponent(redirectTo)}` : ""}`}>{signup ? "Déjà inscrit ? Se connecter" : "Créer un Zero Limit ID"}</Link>

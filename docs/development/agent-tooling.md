@@ -32,7 +32,7 @@ The bootstrap installs:
 Do not install every interesting agent tool into the default environment.
 
 - `npx skills find <query>` can discover a missing skill on demand.
-- QMD currently requires Node.js 22, while this repository pins Node 20 through `.nvmrc`. Configure QMD later in a separate Node 22 tool environment instead of changing the app runtime just for search.
+- QMD currently requires Node.js 22, while this repository pins Node 24 through `.nvmrc`. Configure QMD later in a separate Node 22 tool environment instead of changing the app runtime just for search.
 - Strix is security-offensive tooling and should be introduced only for an authorized test target.
 - Agent Reach interacts with external platforms/accounts and should be connected only when its research capability is needed.
 - Third-party model routers should never receive private repository code, secrets, customer data, or internal strategy by default.

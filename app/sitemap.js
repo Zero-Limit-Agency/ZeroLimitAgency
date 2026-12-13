@@ -1,23 +1,17 @@
-const BASE_URL = "https://zerolimit.agency";
-
-const routes = [
-  "",
-  "/discord",
-  "/discord/terms",
-  "/discord/privacy",
-  "/discord/support",
-  "/mentions-legales",
-  "/politique-de-confidentialite",
-  "/conditions-generales-de-vente",
-  "/conditions-generales-d-utilisation",
-  "/politique-de-remboursement"
-];
-
+import { publicArticles, loadAll } from "@/lib/content/store";
+import { abs, indexable, resourcePath } from "@/lib/seo/meta";
+export const dynamic = "force-dynamic";
+// Uniquement des URLs publiques réelles : pages du site et articles publiés. Jamais d'archive, de brouillon ni de zone privée.
+const PAGES = ["/", "/produits", "/a-propos", "/actualites", "/contact", "/ressources", "/en/resources", "/mentions-legales", "/politique-de-confidentialite", "/conditions-generales-d-utilisation", "/discord", "/discord/terms", "/discord/privacy", "/discord/support"];
 export default function sitemap() {
-  return routes.map((route) => ({
-    url: `${BASE_URL}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route.startsWith("/discord") ? "monthly" : "yearly",
-    priority: route === "" ? 1 : route === "/discord" ? 0.8 : 0.5
-  }));
+  if (!indexable()) return [];
+  const articles = [...publicArticles("fr"), ...publicArticles("en")];
+  const published = loadAll().filter((a) => a.status === "published" && a.problems.length === 0);
+  return [
+    ...PAGES.map((p) => ({ url: abs(p) })),
+    ...articles.map((a) => {
+      const alts = published.filter((x) => x.group === a.group);
+      return { url: abs(resourcePath(a.lang, a.slug)), lastModified: a.verified || a.published, ...(alts.length > 1 ? { alternates: { languages: Object.fromEntries(alts.map((x) => [x.lang, abs(resourcePath(x.lang, x.slug))])) } } : {}) };
+    })
+  ];
 }

@@ -87,9 +87,8 @@ test("Agency's public domain and exact branch alias work without a configured ap
 });
 
 test("public application intake cannot create or confirm an Auth identity", () => {
-  const contact = fs.readFileSync("app/api/contact/route.js", "utf8");
+  assert.equal(fs.existsSync("app/api/contact/route.js"), false, "l'ancienne prise de contact commerciale est retirée");
   const activation = fs.readFileSync("lib/auth/client-activation.js", "utf8");
-  assert.doesNotMatch(contact, /auth\.admin\.createUser|email_confirm/);
   assert.doesNotMatch(activation, /password:\s*buildRandomPassword|Math\.random/);
   assert.match(activation, /sendPasswordRecovery/);
 });

@@ -42,7 +42,7 @@ export default async function SpacesPage(props) {
 
   return <PrivateShell {...context} currentSpace={null} labels={labels}>
     <section className="space-selector-page">
-      <PageHeader eyebrow="Zero Limit ID" title={context.spaces.length ? labels.activeSpaces : labels.emptyTitle} description={!context.spaces.length ? labels.emptyText : undefined} />
+      <PageHeader eyebrow="Espace personnel" title={context.spaces.length ? labels.activeSpaces : labels.emptyTitle} description={!context.spaces.length ? labels.emptyText : undefined} />
       {context.spaces.length > 0 && <div className="space-grid">{context.spaces.map((space) => <Link prefetch={false} key={space.id} href={`/espace/${encodeURIComponent(space.id)}/activer`}>
         <span className={`space-card-icon ${space.kind}`} aria-hidden="true">{space.kind === "team" ? "T" : space.kind === "creator" ? "C" : "P"}</span>
         <span className="space-card-copy"><small>{labels.groups[space.kind]}</small><strong>{space.kind === "team" ? space.organization.name : space.name}</strong>{space.kind === "personal" && <span>{labels.professions[space.profession]}</span>}</span>

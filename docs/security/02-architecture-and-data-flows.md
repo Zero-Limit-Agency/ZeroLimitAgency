@@ -5,7 +5,7 @@
 | Élément | Observation |
 | --- | --- |
 | Framework | Next.js `^14.2.0`, App Router |
-| Runtime cible | Node.js `>=20 <23` dans `package.json`; GitHub Actions utilise `.nvmrc` |
+| Runtime cible | Node.js `>=24 <25` dans `package.json`; GitHub Actions utilise `.nvmrc` |
 | Gestionnaire | npm avec `package-lock.json` |
 | UI | React `^18.2.0` / `react-dom` |
 | Base et auth | Supabase via REST/Auth/Storage et `@supabase/supabase-js` |

@@ -1,9 +1,11 @@
+import { robots } from "@/lib/seo/meta";
 import Link from "next/link";
 import { LegalPageTemplate } from "@/components/legal/legal-page-template";
 import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
 
 export const metadata = {
-  title: "Conditions d’utilisation du bot Discord | Zero Limit Agency",
+  robots: robots(),
+  title: "Conditions d’utilisation du bot Discord | Zero Limit",
   alternates: { canonical: "https://zerolimit.agency/discord/terms" }
 };
 
@@ -11,13 +13,13 @@ export default function DiscordTermsPage() {
   return (
     <LegalPageTemplate
       eyebrow="Bot Discord"
-      title="Conditions d’utilisation du bot Discord Zero Limit Agency"
-      lead="Ces conditions encadrent l’installation et l’utilisation de l’application Discord développée par Zero Limit Agency. Elles sont distinctes des CGU générales du site."
+      title="Conditions d’utilisation du bot Discord Zero Limit"
+      lead="Ces conditions encadrent l’installation et l’utilisation de l’application Discord développée par Zero Limit. Elles sont distinctes des CGU générales du site."
       lastUpdated={DISCORD_BOT_CONFIG.legalLastUpdated}
     >
       <article className="legal-page-card">
         <h2>1. Présentation du service</h2>
-        <p><strong>Zero Limit Agency</strong> opère {DISCORD_BOT_CONFIG.name}, une application Discord destinée à assister les administrateurs de serveurs dans la préparation de structures, rôles, salons, permissions, templates, messages et embeds.</p>
+        <p><strong>Zero Limit</strong> opère {DISCORD_BOT_CONFIG.name}, une application Discord destinée à assister les administrateurs de serveurs dans la préparation de structures, rôles, salons, permissions, templates, messages et embeds.</p>
         <p>Le service s’adresse aux personnes disposant des autorisations nécessaires sur le serveur Discord concerné. L’installation ou l’utilisation du bot implique l’acceptation des présentes conditions applicables au bot.</p>
       </article>
       <article className="legal-page-card">
@@ -38,19 +40,19 @@ export default function DiscordTermsPage() {
       </article>
       <article className="legal-page-card">
         <h2>6. Génération automatisée</h2>
-        <p>Certaines structures ou suggestions peuvent être produites automatiquement. Les utilisateurs doivent vérifier les résultats avant toute utilisation importante. Zero Limit Agency ne garantit pas que les générations soient toujours exactes, complètes ou exemptes d’erreur.</p>
+        <p>Certaines structures ou suggestions peuvent être produites automatiquement. Les utilisateurs doivent vérifier les résultats avant toute utilisation importante. Zero Limit ne garantit pas que les générations soient toujours exactes, complètes ou exemptes d’erreur.</p>
       </article>
       <article className="legal-page-card">
         <h2>7. Suspension et retrait d’accès</h2>
-        <p>Zero Limit Agency peut limiter l’accès, suspendre l’utilisation, bloquer un serveur ou retirer le bot en cas d’abus, de risque de sécurité, de violation des présentes conditions ou de comportement incompatible avec les règles de Discord.</p>
+        <p>Zero Limit peut limiter l’accès, suspendre l’utilisation, bloquer un serveur ou retirer le bot en cas d’abus, de risque de sécurité, de violation des présentes conditions ou de comportement incompatible avec les règles de Discord.</p>
       </article>
       <article className="legal-page-card">
         <h2>8. Propriété intellectuelle</h2>
-        <p>Le code, l’identité visuelle, les interfaces et éléments propres au bot appartiennent à Zero Limit Agency ou à leurs titulaires respectifs. Les contenus transmis par les utilisateurs restent sous leur responsabilité. Discord conserve ses droits sur ses marques, services et interfaces. Les templates ou résultats générés doivent être vérifiés avant réutilisation.</p>
+        <p>Le code, l’identité visuelle, les interfaces et éléments propres au bot appartiennent à Zero Limit ou à leurs titulaires respectifs. Les contenus transmis par les utilisateurs restent sous leur responsabilité. Discord conserve ses droits sur ses marques, services et interfaces. Les templates ou résultats générés doivent être vérifiés avant réutilisation.</p>
       </article>
       <article className="legal-page-card">
         <h2>9. Limitation de responsabilité</h2>
-        <p>Zero Limit Agency ne peut être tenue responsable des erreurs de configuration, pertes ou dommages résultant d’une mauvaise utilisation, d’un changement demandé par un administrateur, d’une interruption du service ou du fonctionnement de services tiers, dans les limites prévues par le droit applicable.</p>
+        <p>Zero Limit ne peut être tenue responsable des erreurs de configuration, pertes ou dommages résultant d’une mauvaise utilisation, d’un changement demandé par un administrateur, d’une interruption du service ou du fonctionnement de services tiers, dans les limites prévues par le droit applicable.</p>
       </article>
       <article className="legal-page-card">
         <h2>10. Modification des conditions</h2>

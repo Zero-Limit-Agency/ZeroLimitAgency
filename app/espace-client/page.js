@@ -10,7 +10,7 @@ import { getMaintenanceModeState } from "@/lib/maintenance";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const metadata = {
-  title: "Espace client | Zero Limit Agency"
+  title: "Espace client (archive) | Zero Limit"
 };
 
 function buildStatusContent(application) {

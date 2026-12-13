@@ -55,15 +55,17 @@ test("Auth redirect origin rejects host poisoning and unsafe internal destinatio
   assert.equal(teamInvitationReturnPath("/invitation/team/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN"), "/invitation/team/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN");
 });
 
-test("maintenance is page-local and does not intercept the required identity completion routes", () => {
-  assert.match(readFileSync("app/page.js", "utf8"), /maintenanceSettings\.enabled/);
-  for (const path of ["app/connexion/page.js", "app/inscription/page.js", "app/mot-de-passe-oublie/page.js", "app/confirmation/page.js", "app/nouveau-mot-de-passe/page.js", "app/invitation/team/[token]/page.js"]) {
-    assert.doesNotMatch(readFileSync(path, "utf8"), /MaintenanceScreen|getMaintenanceModeState/);
+test("maintenance is enforced by the middleware gate, never page-local, and keeps identity routes reachable", () => {
+  for (const path of ["app/page.js", "app/connexion/page.js", "app/inscription/page.js", "app/mot-de-passe-oublie/page.js", "app/confirmation/page.js", "app/nouveau-mot-de-passe/page.js", "app/invitation/team/[token]/page.js"]) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /MaintenanceScreen|getMaintenanceModeState|getUserRole|isAdminUser|currentUser/, path + " ne décide pas de la maintenance et n'a pas de contournement par session");
   }
   const middleware = readFileSync("middleware.js", "utf8");
-  assert.doesNotMatch(middleware, /maintenance/i);
-  assert.match(middleware, /matcher: \[\s*"\/api\/:path\*",\s*"\/tv-release",/);
-  assert.match(middleware, /source: "\/:path\*", has: \[\{ type: "host", value: "tv\\\\\.zerolimit\\\\\.agency"/);
+  assert.match(middleware, /decideGate/);
+  assert.match(middleware, /status: 503/);
+  assert.match(middleware, /Retry-After/);
+  assert.ok(middleware.indexOf("isTvHost(request)") < middleware.indexOf("decideGate({"), "la branche TV reste prioritaire et indépendante");
+  assert.match(middleware, /matcher: \["\/\(\(\?!_next\/static\|_next\/image\)\.\*\)"\]/);
+  assert.doesNotMatch(middleware, /getUserRole|isAdminUser|platformOwner/, "aucun contournement par rôle");
 });
 
 test("confirmation and reset use the trusted URL resolver and required session endpoints", () => {

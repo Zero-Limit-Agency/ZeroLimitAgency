@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -174,13 +175,6 @@ test("legacy exposed password recovery also rejects a resolved provider failure"
   delete globalThis.coreRouteFixtures;
 });
 
-test("intake email delivery distinguishes skipped or rejected emails from accepted sends", async () => {
-  const source = await readFile("app/api/contact/route.js", "utf8");
-  const definition = source.match(/function summarizeEmailFailure[\s\S]*?\n}/)[0];
-  const { summarizeEmailFailure } = await import(`data:text/javascript;base64,${Buffer.from(`export ${definition}`).toString("base64")}`);
-  assert.equal(summarizeEmailFailure({ ok: true }, "confirmation"), null);
-  for (const result of [{ ok: false, skipped: true, error: "Missing configuration" }, { ok: false, skipped: false, error: "Provider rejected" }]) {
-    const failure = summarizeEmailFailure(result, "confirmation");
-    assert.equal(failure.target, "confirmation"); assert.equal(failure.reason, result.error);
-  }
+test("the retired commercial intake endpoint no longer exists", () => {
+  assert.equal(fs.existsSync("app/api/contact/route.js"), false);
 });
