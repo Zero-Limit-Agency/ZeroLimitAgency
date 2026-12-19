@@ -18,7 +18,7 @@ function buildStatusContent(application) {
     return {
       title: "Votre espace client n'est pas encore disponible",
       description:
-        "Votre dossier n'est pas encore relié à un espace client exploitable. Contactez Zero Limit Agency si besoin.",
+        "Votre dossier n'est pas encore relié à un espace client exploitable. Contactez Zero Limit si besoin.",
       tone: "neutral"
     };
   }

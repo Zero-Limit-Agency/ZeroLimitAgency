@@ -63,7 +63,7 @@ export function NewsletterPreferences({
       </div>
 
       <p className="client-panel-note">
-        Gérez ici votre inscription aux nouvelles et mises à jour envoyées par Zero Limit Agency.
+        Gérez ici votre inscription aux nouvelles et mises à jour envoyées par Zero Limit.
       </p>
 
       <div className="client-newsletter-status">

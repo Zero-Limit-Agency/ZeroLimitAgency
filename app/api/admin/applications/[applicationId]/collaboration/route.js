@@ -189,7 +189,7 @@ export async function POST(request, props) {
       application_id: applicationId,
       author_user_id: guard.session.user.id,
       author_role: "admin",
-      author_name: "Zero Limit Agency",
+      author_name: "Zero Limit",
       message,
       attachments: uploadedAttachments
     });

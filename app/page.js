@@ -3,17 +3,17 @@ import { SitePage } from "@/components/site/chrome";
 import { ProductCard } from "@/components/site/product-card";
 import { HOME, PRODUCTS, SITE } from "@/lib/site/content";
 import { publicArticles } from "@/lib/content/store";
-import { ld, organizationLd, pageMeta, resourcePath } from "@/lib/seo/meta";
+import { ld, organizationLd, websiteLd, pageMeta, resourcePath } from "@/lib/seo/meta";
 
 // L'état de maintenance est géré par le middleware (503 + Retry-After) : cette page ne connaît ni session ni rôle.
 export const revalidate = 3600; // régénérée toutes les heures : articles programmés et nouveautés
-export const metadata = pageMeta({ title: "Zero Limit — Beyond Every Limit", description: "Produits pour l’esport professionnel : Zero Limit AI et Zero Limit TV. Nous commençons par Fortnite et l’Europe.", path: "/" });
+export const metadata = pageMeta({ title: "Zero Limit — Beyond Every Limit | Esport et IA Fortnite", description: "Zero Limit (ZeroLimit) construit des produits pour l’esport professionnel : Zero Limit AI et Zero Limit TV. Nous commençons par Fortnite et l’Europe.", path: "/", absoluteTitle: true });
 
 export default function HomePage() {
   const latest = publicArticles("fr").slice(0, 3);
   return (
     <SitePage current="/">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(organizationLd()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld([websiteLd(), organizationLd()]) }} />
       <section className="zl-hero">
         <p className="zl-eyebrow">{HOME.eyebrow}</p>
         <h1>{HOME.title}</h1>
