@@ -156,7 +156,7 @@ function buildCallAssistantDraft(notes, callType) {
       "",
       `Prochaine etape : ${meta.nextStep}.`,
       "",
-      "Zero Limit Agency"
+      "Zero Limit"
     ].join("\n"),
     suggested_timeline_events: timelineEvents,
     internal_tasks:

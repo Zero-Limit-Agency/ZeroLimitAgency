@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(props) {
   const params = await props.params;
   return {
-    title: `Administration dossier ${params.applicationId} | Zero Limit Agency`
+    title: `Administration dossier ${params.applicationId} · Zero Limit`
   };
 }
 

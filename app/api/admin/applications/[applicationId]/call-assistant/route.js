@@ -241,7 +241,7 @@ export async function POST(request, props) {
 
       const emailPayload = buildManualClientEmail({
         application,
-        subject: `Suite a votre ${report.call_type === "training" ? "formation" : "appel"} Zero Limit Agency`,
+        subject: `Suite a votre ${report.call_type === "training" ? "formation" : "appel"} Zero Limit`,
         message: normalizeText(report.suggested_email) || normalizeText(report.client_summary)
       });
 
