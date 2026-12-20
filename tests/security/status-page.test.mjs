@@ -84,3 +84,69 @@ test("middleware: status host is read-only, bypasses maintenance, and the intern
   assert.match(src, /path === "\/status-page" \|\| path\.startsWith\("\/status-page\/"\)\) return new NextResponse\(null, \{ status: 404 \}\)/);
   assert.match(src.slice(statusAt, statusAt + 400), /status: 405/);
 });
+
+import { planRecord, dailyBars, discordState, HEARTBEAT_STALE_MS } from "../../lib/status/checks.js";
+import { bearerMatches } from "../../lib/status/secret.js";
+
+const comp = (id, state, ms = 100) => ({ id, name: id.toUpperCase(), state, ms });
+
+test("Discord bot: no heartbeat = paused (never counted in the overall state), fresh = operational, stale = outage", async () => {
+  const t = Date.parse("2026-12-20T12:00:00Z");
+  assert.equal(discordState(null, t), "paused");
+  assert.equal(discordState(new Date(t - 60_000).toISOString(), t), "operational");
+  assert.equal(discordState(new Date(t - HEARTBEAT_STALE_MS - 1).toISOString(), t), "outage");
+  const r = await collectStatus(healthy);
+  assert.equal(byId(r).discord.state, "paused");
+  assert.equal(r.overall.state, "operational");
+});
+
+test("incidents open only after two consecutive bad checks, then escalate and resolve with alerts", () => {
+  const first = planRecord({ components: [comp("tv", "outage")], previous: { tv: "operational" }, open: [] });
+  assert.equal(first.openIncidents.length, 0, "une seule mauvaise mesure ne suffit pas");
+  assert.equal(first.checks.length, 1);
+  const second = planRecord({ components: [comp("tv", "degraded")], previous: { tv: "outage" }, open: [] });
+  assert.deepEqual(second.openIncidents, [{ component: "tv", state: "outage" }]);
+  assert.equal(second.alerts[0].kind, "opened");
+  const esc = planRecord({ components: [comp("tv", "outage")], previous: { tv: "degraded" }, open: [{ id: 7, component: "tv", state: "degraded" }] });
+  assert.deepEqual(esc.escalate, [{ id: 7, state: "outage" }]);
+  const ok2 = planRecord({ components: [comp("tv", "operational")], previous: { tv: "outage" }, open: [{ id: 7, component: "tv", state: "outage" }] });
+  assert.deepEqual(ok2.resolve, [{ id: 7 }]);
+  assert.equal(ok2.alerts[0].kind, "resolved");
+  const maint = planRecord({ components: [comp("site", "maintenance"), comp("ai", "upcoming", null)], previous: { site: "maintenance" }, open: [] });
+  assert.deepEqual([maint.openIncidents.length, maint.checks.length], [0, 1], "maintenance n'est pas un incident ; AI n'est pas enregistré");
+});
+
+test("daily bars: 90 days, worst state per day, no-data days, uptime ignores maintenance", () => {
+  const now = () => Date.parse("2026-12-20T10:00:00Z");
+  const rows = [
+    { component: "tv", day: "2026-12-20", total: 100, outage: 0, degraded: 0, maintenance: 0 },
+    { component: "tv", day: "2026-12-19", total: 100, outage: 10, degraded: 5, maintenance: 0 },
+    { component: "tv", day: "2026-12-18", total: 100, outage: 0, degraded: 0, maintenance: 50 },
+    { component: "site", day: "2026-12-20", total: 1, outage: 1, degraded: 0, maintenance: 0 }
+  ];
+  const { bars, uptime } = dailyBars(rows, "tv", { now });
+  assert.equal(bars.length, 90);
+  assert.equal(bars.at(-1).day, "2026-12-20");
+  assert.deepEqual(bars.slice(-3).map((b) => b.state), ["maintenance", "outage", "operational"]);
+  assert.equal(bars[0].state, "nodata");
+  assert.equal(uptime, 96.67);
+  assert.equal(dailyBars([], "tv", { now }).uptime, null);
+});
+
+test("secret routes: bearer check is exact and refuses short or missing secrets", () => {
+  const s = "x".repeat(40);
+  assert.equal(bearerMatches(`Bearer ${s}`, s), true);
+  assert.equal(bearerMatches(`Bearer ${s}y`, s), false);
+  assert.equal(bearerMatches(s, s), false);
+  assert.equal(bearerMatches("Bearer short", "short"), false);
+  assert.equal(bearerMatches(undefined, s), false);
+  assert.equal(bearerMatches("Bearer anything", undefined), false);
+});
+
+test("migration: status tables are service-role only with RLS", () => {
+  const sql = readFileSync(new URL("../../supabase/migrations/20261220140000_status_history.sql", import.meta.url), "utf8");
+  for (const t of ["status_checks", "status_incidents", "status_heartbeats"]) assert.match(sql, new RegExp(`alter table public\\.${t} enable row level security`));
+  assert.match(sql, /revoke all on public\.status_checks, public\.status_incidents, public\.status_heartbeats from public, anon, authenticated/);
+  assert.match(sql, /revoke all on function public\.status_daily\(integer\) from public, anon, authenticated/);
+  assert.doesNotMatch(sql, /create policy/i);
+});

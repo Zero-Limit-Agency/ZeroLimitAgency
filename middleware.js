@@ -32,7 +32,8 @@ function requiresBrowserOriginCheck(request) {
 
   // Stripe authenticates the exact raw body and is not a cookie-authenticated
   // browser endpoint. Requiring browser headers would reject legitimate hooks.
-  return request.nextUrl.pathname !== "/api/billing/stripe/webhook";
+  // Les routes de statut s'authentifient par jeton secret (tâche planifiée, bot Discord), pas par cookie.
+  return !["/api/billing/stripe/webhook", "/api/status/record", "/api/status/heartbeat"].includes(request.nextUrl.pathname);
 }
 
 const readMaintenance = createMaintenanceReader();
