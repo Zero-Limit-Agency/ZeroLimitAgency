@@ -150,3 +150,8 @@ test("migration: status tables are service-role only with RLS", () => {
   assert.match(sql, /revoke all on function public\.status_daily\(integer\) from public, anon, authenticated/);
   assert.doesNotMatch(sql, /create policy/i);
 });
+
+test("paused services (Discord bot without heartbeat) are not recorded, so they never show fake 100 % uptime", () => {
+  const p = planRecord({ components: [comp("discord", "paused", null), comp("tv", "operational")], previous: {}, open: [] });
+  assert.deepEqual(p.checks.map((c) => c.component), ["tv"]);
+});

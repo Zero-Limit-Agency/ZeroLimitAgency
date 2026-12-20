@@ -98,7 +98,7 @@ export function StatusBoard({ initial }) {
                   {typeof c.ms === "number" ? <span className="st-ms">{c.ms} ms</span> : null}
                 </div>
               </div>
-              {history.available ? <Bars data={history.components[c.id]} /> : null}
+              {history.available && c.state !== "paused" && c.state !== "upcoming" ? <Bars data={history.components[c.id]} /> : null}
             </li>
           ))}
         </ul>
