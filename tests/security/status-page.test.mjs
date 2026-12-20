@@ -85,7 +85,7 @@ test("middleware: status host is read-only, bypasses maintenance, and the intern
   assert.match(src.slice(statusAt, statusAt + 400), /status: 405/);
 });
 
-import { planRecord, dailyBars, discordState, HEARTBEAT_STALE_MS } from "../../lib/status/checks.js";
+import { planRecord, dailyBars, discordState, HEARTBEAT_STALE_MS, HEARTBEAT_STOPPED_AT } from "../../lib/status/checks.js";
 import { bearerMatches } from "../../lib/status/secret.js";
 
 const comp = (id, state, ms = 100) => ({ id, name: id.toUpperCase(), state, ms });
@@ -154,4 +154,14 @@ test("migration: status tables are service-role only with RLS", () => {
 test("paused services (Discord bot without heartbeat) are not recorded, so they never show fake 100 % uptime", () => {
   const p = planRecord({ components: [comp("discord", "paused", null), comp("tv", "operational")], previous: {}, open: [] });
   assert.deepEqual(p.checks.map((c) => c.component), ["tv"]);
+});
+
+test("a cleanly stopped Discord bot shows as paused, not as an outage; the heartbeat route accepts only a tiny JSON body", async () => {
+  const t = Date.parse("2026-12-20T12:00:00Z");
+  assert.equal(discordState(HEARTBEAT_STOPPED_AT, t), "paused");
+  const { readFile } = await import("node:fs/promises");
+  const route = await readFile(new URL("../../app/api/status/heartbeat/route.js", import.meta.url), "utf8");
+  assert.match(route, /bearerMatches\(/);
+  assert.match(route, /text\.length > 200/);
+  assert.match(route, /state === "stopping"/);
 });
