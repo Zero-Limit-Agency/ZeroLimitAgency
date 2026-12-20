@@ -1,0 +1,36 @@
+@font-face{font-family:ZLSyne;src:url(/tv-site/brand/syne-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:ZLOnest;src:url(/tv-site/brand/onest-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.st-root{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 85% -10%,#0c2f70,transparent 55%),#050508;color:#fff;font:1rem/1.6 ZLOnest,system-ui,sans-serif}
+.st-root a{color:#55c9ff}
+.st-root a:focus-visible{outline:2px solid #55c9ff;outline-offset:3px;border-radius:6px}
+.st-head,.st-main,.st-foot{width:100%;max-width:56rem;margin:0 auto;padding:0 1.25rem;box-sizing:border-box}
+.st-head{padding-top:1.5rem;padding-bottom:1.5rem}
+.st-brand{display:inline-flex;align-items:center;gap:.7rem;color:#fff!important;text-decoration:none;font:700 1.15rem ZLSyne,sans-serif}
+.st-brand img{border-radius:10px}
+.st-brand b{color:#55c9ff;font-weight:700}
+.st-main{flex:1}
+.st-banner{display:flex;gap:1rem;align-items:flex-start;padding:1.4rem 1.5rem;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);margin:1rem 0 2.5rem}
+.st-banner h1{font:800 clamp(1.4rem,4.5vw,2.1rem)/1.15 ZLSyne,sans-serif;margin:0 0 .35rem;overflow-wrap:anywhere}
+.st-banner p{margin:0;color:#c4cfdf;font-size:.92rem}
+.st-banner .st-dot{width:.95rem;height:.95rem;margin-top:.55rem}
+.st-title{font:700 1.05rem ZLSyne,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a7b5ca;margin:0 0 .8rem}
+.st-list{list-style:none;margin:0;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden}
+.st-item{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.1rem 1.4rem;background:rgba(255,255,255,.025)}
+.st-item+.st-item{border-top:1px solid rgba(255,255,255,.08)}
+.st-info h3{margin:0;font:700 1.02rem ZLSyne,sans-serif}
+.st-info p{margin:.15rem 0 0;color:#a7b5ca;font-size:.9rem}
+.st-info .st-host{color:#7f8fa8;font-size:.82rem}
+.st-state{display:flex;align-items:center;gap:.55rem;white-space:nowrap}
+.st-ms{color:#7f8fa8;font-size:.82rem}
+.st-dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;flex:none;background:#7f8fa8}
+.st-operational .st-dot{background:#2fd17a;box-shadow:0 0 0 4px rgba(47,209,122,.15)}
+.st-maintenance .st-dot{background:#55c9ff;box-shadow:0 0 0 4px rgba(85,201,255,.15)}
+.st-degraded .st-dot{background:#ffb547;box-shadow:0 0 0 4px rgba(255,181,71,.15)}
+.st-outage .st-dot{background:#ff5a5f;box-shadow:0 0 0 4px rgba(255,90,95,.15)}
+.st-upcoming .st-dot{background:transparent;border:2px solid #7f8fa8;box-sizing:border-box}
+.st-operational .st-state strong{color:#6ee7a6}.st-maintenance .st-state strong{color:#8ad8ff}
+.st-degraded .st-state strong{color:#ffc978}.st-outage .st-state strong{color:#ff8f92}.st-upcoming .st-state strong{color:#c4cfdf}
+.st-note{color:#a7b5ca;font-size:.88rem;margin:1.5rem 0 3rem}
+.st-foot{padding-top:1.5rem;padding-bottom:2rem;color:#a7b5ca;font-size:.85rem;border-top:1px solid rgba(255,255,255,.06)}
+@media (max-width:560px){.st-item{flex-direction:column;align-items:flex-start}.st-banner{padding:1.1rem}}
+@media (prefers-reduced-motion:reduce){.st-root *{transition:none!important;animation:none!important}}

@@ -8,6 +8,7 @@ import { decideGate, isAlwaysOpen, isStaticAsset, RETRY_AFTER_SECONDS } from "@/
 import { maintenanceHtml } from "@/lib/maintenance-html";
 import { isGone } from "@/lib/seo/migration.mjs";
 import { PREVIEW_COOKIE, verifyPreviewToken } from "@/lib/preview-cookie";
+import { isStatusHost } from "@/lib/status/checks";
 
 const TV_INSTALL_ASSETS = new Set([
   "/favicon.ico", "/favicon.svg", "/favicon-16x16.png", "/favicon-32x32.png", "/favicon-48x48.png",
@@ -41,6 +42,23 @@ export async function middleware(request) {
   const path = request.nextUrl.pathname;
 
   if (path === "/tv-release") return new NextResponse(null, { status: 404 });
+
+  // status.zerolimit.agency : page de statut publique, en lecture seule, jamais soumise à la maintenance du site.
+  if (isStatusHost(request)) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    }
+    if (path === "/") return NextResponse.rewrite(new URL("/status-page", request.url));
+    if (path === "/robots.txt") {
+      return new NextResponse("User-agent: *\nAllow: /\nDisallow: /api/\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    if (path === "/api/status/summary" || path.startsWith("/_next/") || path.startsWith("/tv-site/brand/") || path === "/assets/logo.jpg" || TV_INSTALL_ASSETS.has(path)) {
+      return NextResponse.next();
+    }
+    return new NextResponse(null, { status: 404 });
+  }
+  // La route interne de statut ne s'atteint que par la réécriture de l'hôte status.
+  if (path === "/status-page" || path.startsWith("/status-page/")) return new NextResponse(null, { status: 404 });
 
   if (isTvHost(request)) {
     if (request.method !== "GET" && request.method !== "HEAD") {
