@@ -7,7 +7,7 @@ import { bearerMatches } from "@/lib/status/secret";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Enregistre une vérification (appelée toutes les 5 min par .github/workflows/status-monitor.yml).
+// Enregistre une vérification (appelée toutes les 5 min par pg_cron, voir supabase/migrations/20261220150000_status_cron.sql).
 // Authentifiée par STATUS_CRON_SECRET ; ne renvoie qu'un résumé sans donnée sensible.
 export async function POST(request) {
   if (!bearerMatches(request.headers.get("authorization"), process.env.STATUS_CRON_SECRET)) {
