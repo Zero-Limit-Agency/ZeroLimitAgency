@@ -9,6 +9,8 @@ import { maintenanceHtml } from "@/lib/maintenance-html";
 import { isGone } from "@/lib/seo/migration.mjs";
 import { PREVIEW_COOKIE, verifyPreviewToken } from "@/lib/preview-cookie";
 import { isStatusHost } from "@/lib/status/checks";
+import { botRobots, botSitemap, isBotHost, routeBotPath } from "@/lib/bot-host";
+import { indexable } from "@/lib/seo/meta";
 
 const TV_INSTALL_ASSETS = new Set([
   "/favicon.ico", "/favicon.svg", "/favicon-16x16.png", "/favicon-32x32.png", "/favicon-48x48.png",
@@ -60,6 +62,24 @@ export async function middleware(request) {
   }
   // La route interne de statut ne s'atteint que par la réécriture de l'hôte status.
   if (path === "/status-page" || path.startsWith("/status-page/")) return new NextResponse(null, { status: 404 });
+
+  // bot.zerolimit.agency : pages publiques du bot Discord (app/discord), en lecture seule, jamais soumises à la maintenance.
+  if (isBotHost(request)) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    }
+    const route = routeBotPath(path);
+    if (route.type === "rewrite") return NextResponse.rewrite(new URL(route.path, request.url));
+    if (route.type === "redirect") {
+      const target = request.nextUrl.clone();
+      target.pathname = route.path;
+      return NextResponse.redirect(target, 308);
+    }
+    if (route.type === "robots") return new NextResponse(botRobots(indexable()), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    if (route.type === "sitemap") return new NextResponse(botSitemap(indexable()), { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+    if (route.type === "next") return NextResponse.next();
+    return new NextResponse(null, { status: 404 });
+  }
 
   if (isTvHost(request)) {
     if (request.method !== "GET" && request.method !== "HEAD") {

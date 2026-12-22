@@ -1,64 +1,90 @@
 import { robots } from "@/lib/seo/meta";
-import Link from "next/link";
-import { LegalPageTemplate } from "@/components/legal/legal-page-template";
-import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
+import { BotLegalPage, Mail, PrivacyMail } from "@/components/bot/legal";
+import { botMeta } from "@/lib/discord-bot-config";
 
-export const metadata = {
-  robots: robots(),
-  title: "Politique de confidentialité du bot Discord | Zero Limit",
-  alternates: { canonical: "https://zerolimit.agency/discord/privacy" }
-};
+export const metadata = { ...botMeta({ title: "Politique de confidentialité | Bot Discord Zero Limit", description: "Données utilisées par le bot Discord Zero Limit, durée de conservation et demande de suppression.", path: "/privacy" }), robots: robots() };
 
+// Rédigé d'après le code du dépôt discord-bot (22/12/2026). À relire à chaque nouvelle fonction qui touche à des données.
 export default function DiscordPrivacyPage() {
   return (
-    <LegalPageTemplate
-      eyebrow="Bot Discord"
-      title="Politique de confidentialité du bot Discord Zero Limit"
-      lead="Cette politique décrit les données susceptibles d’être traitées par l’application Discord de Zero Limit. Le dépôt technique du bot n’est pas présent dans ce repository site : les éléments opérationnels doivent être confirmés avant validation juridique finale."
-      lastUpdated={DISCORD_BOT_CONFIG.legalLastUpdated}
-    >
-      <article className="legal-page-card legal-page-note">
-        <h2>Point d’audit à confirmer</h2>
-        <p>Le dépôt du bot Discord n’est pas disponible dans cette session. Le texte ci-dessous est rédigé prudemment à partir des fonctionnalités publiques demandées et doit être relu avec le code du bot pour confirmer les données reçues, logs, bases de données, services d’IA, services externes et règles de conservation effectives.</p>
+    <BotLegalPage title="Politique de confidentialité du bot Discord" lead="Ce que le bot lit, ce qu’il garde, pourquoi, et comment le faire supprimer.">
+      <article className="legal-page-card">
+        <h2>1. Responsable</h2>
+        <p>Zero Limit, dont l’éditeur est indiqué dans les <a href="/discord/mentions-legales">mentions légales</a>, est responsable du fonctionnement du bot. Le propriétaire de chaque serveur décide des fonctions activées et des personnes qui accèdent aux salons privés.</p>
+        <p>Contact pour vos données : <PrivacyMail />.</p>
       </article>
       <article className="legal-page-card">
-        <h2>1. Données susceptibles d’être traitées</h2>
-        <p>Selon les commandes utilisées et les permissions accordées, le bot peut recevoir ou traiter les données strictement nécessaires à son fonctionnement : identifiant du serveur Discord, identifiant de l’utilisateur lançant une commande, identifiants de catégories, salons ou rôles concernés, contenu de la commande ou description transmise, paramètres d’exécution, templates ou résultats générés, date et heure d’action, état d’opération, erreurs et journaux techniques.</p>
-        <p>Le bot ne doit pas collecter volontairement plus de données que nécessaire. Cette politique n’annonce pas d’accès aux messages privés ni à l’ensemble des messages d’un serveur lorsque cela n’est pas requis par les commandes.</p>
+        <h2>2. Données utilisées</h2>
+        <h3>Sur tous les serveurs</h3>
+        <ul>
+          <li>Identifiants et noms du serveur, des salons et des rôles, avec leurs permissions.</li>
+          <li>Identifiant, nom, avatar et rôles des membres, reçus de Discord pour gérer les arrivées, les rôles et les boutons.</li>
+          <li>Réglages choisis : couleurs, langue, logo, messages, bannière, salons et rôles utilisés.</li>
+          <li>Journaux techniques : date, action, erreurs, identifiants du serveur, du salon et de la personne concernés.</li>
+        </ul>
+        <h3>Selon les fonctions activées</h3>
+        <ul>
+          <li><strong>Tickets :</strong> messages du ticket, noms des participants et note donnée à la fermeture.</li>
+          <li><strong>Journal d’activité :</strong> messages modifiés ou supprimés, entrées et sorties des vocaux, changements de profil et actions de l’équipe.</li>
+          <li><strong>Protection contre le spam :</strong> derniers messages, comparés en mémoire pendant une trentaine de secondes, sans enregistrement dans un fichier.</li>
+          <li><strong>Vocaux temporaires :</strong> identifiant du salon et de son créateur.</li>
+          <li><strong>Annonces YouTube :</strong> chaînes suivies et identifiant de la personne qui les a ajoutées.</li>
+          <li><strong>Maintenance ou refonte :</strong> copie des permissions. Une sauvegarde du serveur, qui peut contenir la liste des membres et les messages, peut aussi être faite avec l’accord du propriétaire.</li>
+        </ul>
+        <p>Le bot n’enregistre pas le son des vocaux et ne lit pas les messages privés entre membres.</p>
       </article>
       <article className="legal-page-card">
-        <h2>2. Finalités</h2>
-        <ul><li>répondre aux commandes Discord ;</li><li>générer ou préparer des templates ;</li><li>configurer des éléments de serveur lorsque l’administrateur l’autorise ;</li><li>prévenir les abus et sécuriser le service ;</li><li>diagnostiquer les erreurs et améliorer la stabilité ;</li><li>fournir une assistance aux administrateurs concernés.</li></ul>
+        <h2>3. Pourquoi et sur quelle base</h2>
+        <ul>
+          <li>Construire et faire fonctionner le serveur demandé : exécution de l’accord avec son propriétaire.</li>
+          <li>Répondre aux tickets, prévenir les abus, garder un journal et corriger les erreurs : intérêt légitime du serveur et de Zero Limit à fournir un service sûr.</li>
+          <li>Répondre à vos demandes sur vos données : obligation légale.</li>
+        </ul>
+        <p>Les données ne servent ni à la publicité, ni au profilage. Elles ne sont pas vendues.</p>
       </article>
       <article className="legal-page-card">
-        <h2>3. Intelligence artificielle</h2>
-        <p>Le bot peut utiliser ou prévoir d’utiliser un système d’intelligence artificielle pour générer certaines structures ou suggestions. Le pipeline exact, le fournisseur éventuel, le mode de conservation des descriptions et l’utilisation éventuelle pour l’entraînement d’un modèle doivent être confirmés dans le dépôt du bot avant publication définitive. Aucun fournisseur externe n’est nommé ici faute d’audit technique disponible.</p>
+        <h2>4. Intelligence artificielle</h2>
+        <p>Pour préparer ou modifier un serveur, la description du projet et sa structure (noms de salons, de rôles, textes prévus) peuvent être traitées par un modèle installé sur l’ordinateur de Zero Limit ou par le service d’Anthropic. Le bot n’envoie pas les tickets ni les conversations des membres à une intelligence artificielle, et Zero Limit ne s’en sert pas pour entraîner un modèle.</p>
       </article>
       <article className="legal-page-card">
-        <h2>4. Conservation</h2>
-        <p>Les règles précises de conservation des logs techniques, prompts, templates, rapports d’erreur, données de configuration et demandes de support doivent être confirmées avec le dépôt du bot et l’infrastructure réellement utilisée. En l’absence de politique de suppression documentée, ce point doit être corrigé techniquement avant validation juridique finale.</p>
+        <h2>5. Qui reçoit les données</h2>
+        <ul>
+          <li><strong>Discord :</strong> toutes les fonctions passent par sa plateforme. Les copies de tickets et le journal d’activité y sont stockés, dans les salons du serveur.</li>
+          <li><strong>L’équipe du serveur :</strong> selon les accès donnés par le propriétaire. La personne qui a ouvert un ticket en reçoit aussi une copie en message privé.</li>
+          <li><strong>WispByte :</strong> hébergement du bot, de ses réglages et de ses journaux techniques.</li>
+          <li><strong>Anthropic :</strong> uniquement dans le cas décrit à la section 4.</li>
+          <li><strong>Vercel :</strong> hébergement de ces pages et mesure d’audience du site.</li>
+        </ul>
+        <p>Certains de ces prestataires sont aux États-Unis ou peuvent y traiter des données. Vous pouvez nous demander les garanties applicables à ces transferts.</p>
       </article>
       <article className="legal-page-card">
-        <h2>5. Partage et sous-traitants</h2>
-        <p>Les données nécessaires transitent par Discord. L’hébergement du site est prévu pour le domaine officiel Zero Limit. Les autres prestataires éventuels du bot, comme hébergeur, base de données, service d’intelligence artificielle ou monitoring, doivent être listés uniquement après audit de l’infrastructure réelle. Les données du bot ne sont pas vendues à des annonceurs.</p>
+        <h2>6. Conservation et suppression</h2>
+        <ul>
+          <li><strong>Réglages du serveur :</strong> pendant la durée du service. Le retrait du bot ne les efface pas automatiquement : ils sont supprimés sur demande.</li>
+          <li><strong>Copies de tickets et journal d’activité :</strong> dans les salons Discord, jusqu’à leur suppression par l’équipe du serveur.</li>
+          <li><strong>Vocaux temporaires :</strong> jusqu’à la suppression du salon.</li>
+          <li><strong>Copie des permissions :</strong> jusqu’à la fin de la maintenance.</li>
+          <li><strong>Sauvegarde de refonte :</strong> le temps de vérifier le nouveau serveur, puis supprimée, ou plus tôt sur demande.</li>
+          <li><strong>Journaux techniques :</strong> le temps utile pour diagnostiquer un problème.</li>
+        </ul>
+        <p>Pour demander une suppression, écrivez à <PrivacyMail /> avec votre identifiant Discord et le nom ou l’identifiant du serveur. Nous répondons sous un mois au plus tard. N’envoyez jamais votre mot de passe.</p>
       </article>
       <article className="legal-page-card">
-        <h2>6. Sécurité</h2>
-        <p>Zero Limit applique des mesures générales de sécurité : limitation des accès, usage de variables d’environnement pour les secrets, contrôle des permissions Discord, journaux techniques, mises à jour et prévention des abus. Aucun token Discord, clé API, secret ou identifiant sensible interne ne doit être publié.</p>
+        <h2>7. Vos droits</h2>
+        <p>Vous pouvez demander l’accès à vos données, leur correction, leur suppression, leur portabilité ou la limitation de leur usage, et vous opposer à un traitement fondé sur l’intérêt légitime. Vous pouvez aussi déposer une réclamation auprès de la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
       </article>
       <article className="legal-page-card">
-        <h2>7. Droits et demandes</h2>
-        <p>Pour demander l’accès, la correction ou la suppression de données lorsque cela est applicable, contactez <a href={`mailto:${DISCORD_BOT_CONFIG.privacyEmail}`}>{DISCORD_BOT_CONFIG.privacyEmail}</a>. La demande peut devoir contenir l’identifiant Discord de l’utilisateur, l’identifiant du serveur concerné et les éléments permettant de retrouver les données. Ne transmettez jamais votre mot de passe ou token Discord.</p>
+        <h2>8. Sécurité</h2>
+        <p>Les commandes de gestion sont réservées à Zero Limit, les clés d’accès sont gardées hors du code et les réglages sont rangés serveur par serveur. En cas de fuite présentant un risque pour vous, nous prévenons les personnes et les autorités concernées comme la loi l’exige. Pour signaler une faille : <Mail />.</p>
       </article>
       <article className="legal-page-card">
-        <h2>8. Mineurs</h2>
-        <p>L’utilisation du bot s’effectue dans l’environnement Discord et doit respecter les règles de Discord ainsi que le droit applicable. Les administrateurs doivent être attentifs à la présence de mineurs dans leurs communautés et éviter de transmettre des données inutiles au bot.</p>
+        <h2>9. Mineurs</h2>
+        <p>Le bot s’adresse aux personnes qui ont l’âge minimum exigé par Discord. Un parent peut demander la suppression des données de son enfant à la même adresse.</p>
       </article>
       <article className="legal-page-card">
-        <h2>9. Modifications</h2>
-        <p>Date d’entrée en vigueur : {DISCORD_BOT_CONFIG.legalEffectiveDate}. Dernière mise à jour : {DISCORD_BOT_CONFIG.legalLastUpdated}. Toute modification sera publiée sur cette page.</p>
-        <p><Link href="/discord/terms">Consulter les conditions d’utilisation du bot</Link>.</p>
+        <h2>10. Modifications</h2>
+        <p>Cette page est mise à jour quand le bot change sa façon d’utiliser les données. Les clients sont prévenus d’un changement important.</p>
       </article>
-    </LegalPageTemplate>
+    </BotLegalPage>
   );
 }

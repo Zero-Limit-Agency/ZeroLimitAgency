@@ -1,0 +1,44 @@
+/* Pages du bot Discord : uniquement ce que site.css ne fournit pas. */
+.bot-tag { padding: .1rem .55rem; border-radius: 6px; background: var(--zl-blue); font: 600 .75rem ZLOnest, sans-serif; }
+.bot-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; padding: clamp(2.5rem, 7vw, 5.5rem) 0; }
+.bot-hero h1 { font-size: clamp(2rem, 3.2vw + 1rem, 3.4rem); }
+.bot-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.75rem 0 0; }
+.zl-bot .zl-card p, .zl-bot .zl-card li { color: var(--zl-muted); }
+.zl-bot section[id] { scroll-margin-top: 5rem; }
+
+/* Aperçu fictif d'un serveur */
+.bot-demo { margin: 0; }
+.bot-demo-frame { background: var(--zl-surface); border: 1px solid var(--zl-line); border-radius: var(--zl-radius); overflow: hidden; }
+.bot-demo-name { margin: 0; padding: .9rem 1.1rem; border-bottom: 1px solid var(--zl-line); font-weight: 700; }
+.bot-demo-body { padding: .4rem 1.1rem 1.1rem; }
+.bot-demo-cat { margin: 1rem 0 .3rem; color: var(--zl-cyan); font-size: .78rem; font-weight: 700; letter-spacing: .06em; }
+.bot-demo ul { list-style: none; margin: 0; padding: 0; }
+.bot-demo li { padding: .22rem 0; color: var(--zl-muted); overflow-wrap: anywhere; }
+.bot-demo figcaption { margin-top: .6rem; color: var(--zl-muted); font-size: .85rem; }
+
+.bot-steps { counter-reset: step; list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: var(--zl-space); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.bot-steps li { counter-increment: step; border-top: 2px solid var(--zl-blue); padding-top: 1rem; color: var(--zl-muted); }
+.bot-steps li::before { content: counter(step); display: block; color: var(--zl-cyan); font: 700 1.4rem ZLOnest, sans-serif; }
+.bot-steps strong { display: block; color: #fff; }
+
+.bot-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--zl-space); margin-top: 1.5rem; }
+.bot-features dl { margin: 1rem 0 0; } .bot-features dt { font-weight: 600; } .bot-features dd { margin: 0 0 .9rem; color: var(--zl-muted); }
+
+.bot-price { margin: .25rem 0 .75rem; } .zl-bot .zl-card .bot-price strong { color: #fff; font: 700 clamp(1.8rem, 3vw, 2.4rem) ZLOnest, sans-serif; }
+.bot-prices { display: grid; gap: var(--zl-space); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1.5rem 0 1rem; }
+
+.bot-faq details { border-bottom: 1px solid var(--zl-line); } .bot-faq summary { cursor: pointer; padding: 1rem 0; font-weight: 600; min-height: 44px; } .bot-faq p { margin: 0 0 1.1rem; color: var(--zl-muted); max-width: 46rem; }
+.bot-cta { border: 1px solid var(--zl-line); border-radius: var(--zl-radius); padding: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(120deg, #0c2f70, var(--zl-surface) 70%); }
+.zl-bot .bot-missing { color: #ffd277; }
+.zl-bot .zl-nav a { display: inline-flex; align-items: center; }
+.zl-bot .zl-card h2 { font-size: 1.3rem; }
+
+/* Pages juridiques : bleu de la marque, cartes espacées, titres plus sobres */
+.zl-bot h1:not(.bot-hero h1) { font-size: clamp(1.9rem, 2.5vw + 1rem, 2.9rem); }
+.zl-bot .zl-crumbs { margin-top: 1.5rem; }
+.zl-bot .legal-page-content { display: grid; gap: 1rem; }
+.zl-bot .legal-page-card { padding: clamp(1.1rem, 2.5vw, 1.75rem); scroll-margin-top: 5.5rem; }
+.zl-bot .legal-page-card h2 { margin: 0 0 .75rem; color: #fff; font-size: 1.25rem; }
+.zl-bot .legal-page-card h3 { margin: 1.1rem 0 .4rem; color: var(--zl-cyan); font: 600 1rem ZLOnest, sans-serif; }
+.zl-bot .legal-page-card li::marker { color: var(--zl-cyan); }
+@media (max-width: 820px) { .bot-hero, .bot-features, .bot-prices { grid-template-columns: minmax(0, 1fr); } }

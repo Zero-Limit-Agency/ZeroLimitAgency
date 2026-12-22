@@ -1,69 +1,64 @@
 import { robots } from "@/lib/seo/meta";
-import Link from "next/link";
-import { LegalPageTemplate } from "@/components/legal/legal-page-template";
-import { DISCORD_BOT_CONFIG } from "@/lib/discord-bot-config";
+import { BotLegalPage, Mail, PrivacyMail } from "@/components/bot/legal";
+import { botMeta } from "@/lib/discord-bot-config";
 
-export const metadata = {
-  robots: robots(),
-  title: "Conditions d’utilisation du bot Discord | Zero Limit",
-  alternates: { canonical: "https://zerolimit.agency/discord/terms" }
-};
+export const metadata = { ...botMeta({ title: "Conditions d’utilisation | Bot Discord Zero Limit", description: "Règles d’installation et d’utilisation du bot Discord Zero Limit.", path: "/terms" }), robots: robots() };
 
 export default function DiscordTermsPage() {
   return (
-    <LegalPageTemplate
-      eyebrow="Bot Discord"
-      title="Conditions d’utilisation du bot Discord Zero Limit"
-      lead="Ces conditions encadrent l’installation et l’utilisation de l’application Discord développée par Zero Limit. Elles sont distinctes des CGU générales du site."
-      lastUpdated={DISCORD_BOT_CONFIG.legalLastUpdated}
-    >
+    <BotLegalPage title="Conditions d’utilisation du bot Discord" lead="Elles s’appliquent aux propriétaires de serveurs qui font installer le bot et aux membres qui utilisent ses boutons.">
       <article className="legal-page-card">
-        <h2>1. Présentation du service</h2>
-        <p><strong>Zero Limit</strong> opère {DISCORD_BOT_CONFIG.name}, une application Discord destinée à assister les administrateurs de serveurs dans la préparation de structures, rôles, salons, permissions, templates, messages et embeds.</p>
-        <p>Le service s’adresse aux personnes disposant des autorisations nécessaires sur le serveur Discord concerné. L’installation ou l’utilisation du bot implique l’acceptation des présentes conditions applicables au bot.</p>
+        <h2>1. Le service</h2>
+        <p>Le bot Discord Zero Limit crée et règle des serveurs Discord : salons, catégories, rôles, permissions et messages. En option, il fait aussi fonctionner des tickets, des vocaux temporaires, des messages d’accueil, des annonces et un journal d’activité.</p>
+        <p>Le bot n’est pas en libre-service. Zero Limit l’installe et exécute les commandes de gestion. Les membres du serveur utilisent les boutons et les salons mis à leur disposition.</p>
       </article>
       <article className="legal-page-card">
-        <h2>2. Conditions d’accès</h2>
-        <ul><li>disposer d’un compte Discord valide ;</li><li>respecter les règles, conditions et politiques de Discord ;</li><li>disposer des autorisations nécessaires sur le serveur ;</li><li>ne pas utiliser le bot sans autorisation du propriétaire ou des administrateurs concernés.</li></ul>
+        <h2>2. Qui peut l’utiliser</h2>
+        <ul>
+          <li>Le propriétaire du serveur, ou une personne qu’il a autorisée, doit donner son accord avant l’installation.</li>
+          <li>Chaque utilisateur doit avoir l’âge minimum exigé par Discord dans son pays et respecter les <a href="https://discord.com/terms">conditions</a> et les <a href="https://discord.com/guidelines">règles de la communauté</a> de Discord.</li>
+        </ul>
       </article>
       <article className="legal-page-card">
-        <h2>3. Responsabilité de l’administrateur</h2>
-        <p>L’administrateur du serveur reste responsable des commandes envoyées, permissions accordées, templates exécutés, rôles, salons et permissions créés, de la vérification du résultat avant ou après exécution, ainsi que du contenu transmis au bot.</p>
+        <h2>3. Accès au serveur</h2>
+        <p>Le bot a besoin de permissions étendues pour créer des salons et des rôles et régler leurs accès. Elles servent uniquement au travail convenu avec le propriétaire du serveur, qui peut les retirer ou expulser le bot à tout moment.</p>
+        <p>Une suppression importante, comme l’effacement d’un ancien salon, est faite avec l’accord du propriétaire. Les éléments supprimés sur Discord ne peuvent pas toujours être récupérés.</p>
       </article>
       <article className="legal-page-card">
-        <h2>4. Utilisations interdites</h2>
-        <p>Il est interdit d’utiliser le bot pour des activités illégales, du harcèlement, du spam, des raids, de la fraude, le contournement de permissions, la diffusion de logiciels malveillants, l’exploitation de failles, des contenus interdits par Discord ou toute action visant à endommager un serveur ou ses membres.</p>
+        <h2>4. Prix et abonnement</h2>
+        <p>Les tarifs affichés sur la <a href="/discord#tarifs">page de présentation</a> sont indicatifs. Le prix exact, le contenu, la durée, le mode de paiement et les conditions d’arrêt sont confirmés par écrit avant de commencer. Rien n’est dû avant cet accord.</p>
+        <p>Les droits que la loi accorde aux consommateurs, dont le droit de rétractation quand il s’applique, sont conservés.</p>
       </article>
       <article className="legal-page-card">
-        <h2>5. Disponibilité et évolution</h2>
-        <p>Le service peut évoluer, être corrigé, suspendu partiellement ou interrompu pour maintenance. Aucune disponibilité permanente n’est garantie.</p>
+        <h2>5. Utilisations interdites</h2>
+        <p>Il est interdit d’utiliser le bot pour une activité illégale, du harcèlement, du spam, un raid, une fraude, le contournement de permissions ou la diffusion de contenus interdits par Discord. Il est aussi interdit de chercher à perturber le service ou à en contourner la sécurité.</p>
       </article>
       <article className="legal-page-card">
-        <h2>6. Génération automatisée</h2>
-        <p>Certaines structures ou suggestions peuvent être produites automatiquement. Les utilisateurs doivent vérifier les résultats avant toute utilisation importante. Zero Limit ne garantit pas que les générations soient toujours exactes, complètes ou exemptes d’erreur.</p>
+        <h2>6. Responsabilités de chacun</h2>
+        <p>Le propriétaire reste responsable de son serveur, de sa modération et de ce que ses membres y publient. Il vérifie la structure livrée et signale ce qui ne convient pas.</p>
+        <p>Zero Limit est responsable des changements qu’il effectue. Il ne répond pas des pannes de Discord ou d’autres services tiers, ni des modifications faites par d’autres personnes. Cette clause ne limite pas les responsabilités que la loi interdit d’exclure.</p>
       </article>
       <article className="legal-page-card">
-        <h2>7. Suspension et retrait d’accès</h2>
-        <p>Zero Limit peut limiter l’accès, suspendre l’utilisation, bloquer un serveur ou retirer le bot en cas d’abus, de risque de sécurité, de violation des présentes conditions ou de comportement incompatible avec les règles de Discord.</p>
+        <h2>7. Propositions automatiques</h2>
+        <p>Une intelligence artificielle peut aider à préparer la structure d’un serveur. Zero Limit relit la proposition avant de l’appliquer.</p>
       </article>
       <article className="legal-page-card">
-        <h2>8. Propriété intellectuelle</h2>
-        <p>Le code, l’identité visuelle, les interfaces et éléments propres au bot appartiennent à Zero Limit ou à leurs titulaires respectifs. Les contenus transmis par les utilisateurs restent sous leur responsabilité. Discord conserve ses droits sur ses marques, services et interfaces. Les templates ou résultats générés doivent être vérifiés avant réutilisation.</p>
+        <h2>8. Disponibilité</h2>
+        <p>Le bot peut être interrompu pour une maintenance, une panne ou une mise à jour. Une disponibilité permanente n’est pas garantie. Les fonctions en direct s’arrêtent pendant l’interruption, mais les salons, les rôles et les permissions restent en place.</p>
       </article>
       <article className="legal-page-card">
-        <h2>9. Limitation de responsabilité</h2>
-        <p>Zero Limit ne peut être tenue responsable des erreurs de configuration, pertes ou dommages résultant d’une mauvaise utilisation, d’un changement demandé par un administrateur, d’une interruption du service ou du fonctionnement de services tiers, dans les limites prévues par le droit applicable.</p>
+        <h2>9. Fin du service</h2>
+        <p>Le propriétaire peut retirer le bot à tout moment depuis les paramètres de son serveur. Zero Limit peut le retirer en cas d’abus, de risque de sécurité ou de non-respect de ces conditions. Le retrait n’efface pas automatiquement les réglages enregistrés : la <a href="/discord/privacy#section-6">politique de confidentialité</a> explique comment demander leur suppression.</p>
       </article>
       <article className="legal-page-card">
-        <h2>10. Modification des conditions</h2>
-        <p>Date d’entrée en vigueur : {DISCORD_BOT_CONFIG.legalEffectiveDate}. Les présentes conditions peuvent évoluer. La version applicable sera publiée sur cette page avec sa date de mise à jour.</p>
+        <h2>10. Droit applicable et litiges</h2>
+        <p>Ces conditions sont soumises au droit français. En cas de problème, écrivez-nous d’abord pour chercher une solution. Un consommateur garde la protection des règles impératives de son pays et l’accès aux tribunaux compétents.</p>
       </article>
       <article className="legal-page-card">
-        <h2>11. Contact</h2>
-        <p>Questions générales : <a href={`mailto:${DISCORD_BOT_CONFIG.supportEmail}`}>{DISCORD_BOT_CONFIG.supportEmail}</a>.</p>
-        <p>Données personnelles : <a href={`mailto:${DISCORD_BOT_CONFIG.privacyEmail}`}>{DISCORD_BOT_CONFIG.privacyEmail}</a>.</p>
-        <p><Link href="/discord/privacy">Consulter la politique de confidentialité du bot</Link>.</p>
+        <h2>11. Modifications et contact</h2>
+        <p>La version en vigueur est celle publiée ici, avec sa date de mise à jour. Les clients sont prévenus d’un changement important.</p>
+        <p>Questions : <Mail />. Données personnelles : <PrivacyMail />.</p>
       </article>
-    </LegalPageTemplate>
+    </BotLegalPage>
   );
 }

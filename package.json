@@ -18,7 +18,8 @@
     "test:e2e:tv": "node tests/e2e/tv-editorial.mjs",
     "test:e2e:site": "node tests/e2e/site-maintenance.mjs",
     "test:e2e:articles": "node tests/e2e/site-articles.mjs",
-    "test:e2e:a11y": "node tests/e2e/site-a11y.mjs"
+    "test:e2e:a11y": "node tests/e2e/site-a11y.mjs",
+    "test:e2e:bot": "node tests/e2e/bot-host.mjs"
   },
   "dependencies": {
     "@fontsource/allison": "^5.3.1",
