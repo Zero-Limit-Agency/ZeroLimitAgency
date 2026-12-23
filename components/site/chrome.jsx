@@ -37,7 +37,7 @@ export function SiteFooter() {
           <div><strong>Produits</strong><Link href="/produits">Zero Limit AI</Link><a href="https://tv.zerolimit.agency">Zero Limit TV</a></div>
           <div><strong>Suivre</strong><a href={SITE.social.x.href} rel="me noopener">{SITE.social.x.handle}</a><a href={SITE.social.tvX.href} rel="noopener">{SITE.social.tvX.handle}</a></div>
           <div><strong>Lire</strong><Link href="/ressources">Ressources</Link><Link href="/actualites">Actualités</Link><Link href="/a-propos">À propos</Link></div>
-          <div><strong>Informations</strong>{LEGAL_LINKS.map(([l, h]) => <Link key={h} href={h}>{l}</Link>)}<Link href="/contact">Contact</Link></div>
+          <div><strong>Informations</strong>{LEGAL_LINKS.map(([l, h]) => <Link key={h} href={h}>{l}</Link>)}<Link href="/contact">Contact</Link><a href="https://status.zerolimit.agency">Statut des services</a></div>
         </div>
         <p className="zl-meta">© Zero Limit. Textes juridiques en cours de validation.</p>
       </div>
