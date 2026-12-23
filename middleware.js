@@ -51,7 +51,10 @@ export async function middleware(request) {
     }
     if (path === "/") return NextResponse.rewrite(new URL("/status-page", request.url));
     if (path === "/robots.txt") {
-      return new NextResponse("User-agent: *\nAllow: /\nDisallow: /api/\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      return new NextResponse("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://status.zerolimit.agency/sitemap.xml\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    if (path === "/sitemap.xml") {
+      return new NextResponse('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://status.zerolimit.agency/</loc></url></urlset>\n', { headers: { "Content-Type": "application/xml; charset=utf-8" } });
     }
     if (path === "/api/status/summary" || path.startsWith("/_next/") || path.startsWith("/tv-site/brand/") || path === "/assets/logo.jpg" || TV_INSTALL_ASSETS.has(path)) {
       return NextResponse.next();

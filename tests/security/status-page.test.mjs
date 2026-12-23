@@ -165,3 +165,13 @@ test("a cleanly stopped Discord bot shows as paused, not as an outage; the heart
   assert.match(route, /text\.length > 200/);
   assert.match(route, /state === "stopping"/);
 });
+
+test("the status page can be discovered: sitemap declared and served, followed links, footer link on the main site", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const read = (f) => readFile(new URL("../../" + f, import.meta.url), "utf8");
+  const mw = await read("middleware.js");
+  assert.match(mw, /Sitemap: https:\/\/status\.zerolimit\.agency\/sitemap\.xml/);
+  assert.match(mw, /<loc>https:\/\/status\.zerolimit\.agency\/<\/loc>/);
+  assert.match(await read("app/status-page/page.js"), /index: true, follow: true/);
+  assert.match(await read("components/site/chrome.jsx"), /href="https:\/\/status\.zerolimit\.agency"/);
+});

@@ -12,7 +12,7 @@ export const metadata = {
   description: "État en temps réel des services Zero Limit : site, Zero Limit TV, connexion, données, bot Discord et Zero Limit AI.",
   alternates: { canonical: "https://status.zerolimit.agency/" },
   openGraph: { title: "Statut des services · Zero Limit", siteName: "Zero Limit", url: "https://status.zerolimit.agency/", type: "website" },
-  robots: indexable() ? { index: true, follow: false } : { index: false, follow: false }
+  robots: indexable() ? { index: true, follow: true } : { index: false, follow: false }
 };
 
 export default async function StatusPage() {
