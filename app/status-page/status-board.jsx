@@ -20,7 +20,8 @@ function duration(a, b) {
 const fmtSeconds = (ms) => `${(ms / 1000).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 function briefText(e) {
   if (e.state === "outage") return "une seule vérification sans réponse correcte";
-  return `une seule vérification lente${typeof e.ms === "number" ? ` (réponse en ${fmtSeconds(e.ms)})` : ""}`;
+  if (typeof e.ms !== "number") return "une seule vérification incomplète";
+  return `une seule vérification lente (réponse en ${fmtSeconds(e.ms)})`;
 }
 
 function Bars({ data }) {
@@ -121,11 +122,12 @@ export function StatusBoard({ initial }) {
               <li key={i.id} className={`st-incident st-${i.resolvedAt ? "operational" : i.state}`}>
                 <span className="st-dot" aria-hidden="true" />
                 <div>
-                  <h3>{i.name} : {i.state === "outage" ? "panne" : "ralentissements"}</h3>
+                  <h3>{i.name} : {i.label}</h3>
                   <p>
                     Début {fmt(i.startedAt)}
                     {i.resolvedAt ? ` · rétabli ${fmt(i.resolvedAt)} · durée ${duration(i.startedAt, i.resolvedAt)}` : " · en cours"}
                   </p>
+                  <p>{i.text}</p>
                 </div>
               </li>
             ))}
@@ -143,8 +145,9 @@ export function StatusBoard({ initial }) {
                 <li key={e.id} className={`st-incident st-${e.state}`}>
                   <span className="st-dot" aria-hidden="true" />
                   <div>
-                    <h3>{e.names.join(", ")} : {e.state === "outage" ? "indisponibilité passagère" : "ralentissement passager"}</h3>
+                    <h3>{e.names.join(", ")} : {e.label}</h3>
                     <p>{fmt(e.at)} · {briefText(e)}</p>
+                    <p>{e.text}</p>
                   </div>
                 </li>
               ))}

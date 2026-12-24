@@ -176,15 +176,41 @@ test("the status page can be discovered: sitemap declared and served, followed l
   assert.match(await read("components/site/chrome.jsx"), /href="https:\/\/status\.zerolimit\.agency"/);
 });
 
-import { briefEvents } from "../../lib/status/checks.js";
+import { briefEvents, COMPONENTS } from "../../lib/status/checks.js";
+import { causeOf, explain, explainIncident } from "../../lib/status/reasons.js";
 
-const bad = (component, checked_at, state = "degraded", ms = 2548) => ({ component, checked_at, state, ms });
+const bad = (component, checked_at, state = "degraded", ms = state === "degraded" ? 2548 : null) => ({ component, checked_at, state, ms });
+const AT = "2026-12-24T00:25:03.947Z";
 
-test("an isolated slow check is explained even without an incident, services of the same check grouped", () => {
-  const at = "2026-12-24T00:25:03.947Z";
-  assert.deepEqual(briefEvents([bad("tv", at, "degraded", 2541), bad("data", at)], []), [
-    { id: `${at}-degraded`, at, state: "degraded", ms: 2548, names: ["Zero Limit TV", "Données et API"] }
-  ]);
+test("every live service has a ready explanation for each kind of problem (a new service without one fails here)", () => {
+  const fallback = explain("unknown", "outage").text;
+  for (const c of COMPONENTS.filter((x) => x.id !== "ai")) {
+    for (const state of ["degraded", "outage"]) {
+      const e = explain(causeOf(c.id, state, new Set([c.id])), state);
+      assert.ok(e.label && e.text.length > 30, `${c.id}/${state}`);
+      assert.notEqual(e.text, fallback, `${c.id}/${state}`);
+    }
+  }
+  assert.ok(explain("toString", "degraded").text, "cause inconnue : réponse générique, jamais d'erreur");
+});
+
+test("the cause is deduced from the services failing in the same check", () => {
+  const cause = (rows) => briefEvents(rows.map(([c, s]) => bad(c, AT, s)), []).map((e) => [e.cause, e.state, e.names.length]);
+  assert.deepEqual(cause([["tv"], ["data"]]), [["database", "degraded", 2]]);
+  assert.deepEqual(cause([["tv"], ["data"], ["id"]]), [["hosting", "degraded", 3]]);
+  assert.deepEqual(cause([["site", "degraded"], ["data", "outage"], ["tv", "outage"]]), [["database", "outage", 3]]);
+  assert.deepEqual(cause([["tv"]]), [["tv", "degraded", 1]]);
+  assert.deepEqual(cause([["id", "outage"]]), [["id", "outage", 1]]);
+  assert.deepEqual(cause([["discord", "outage"]]), [["discord", "outage", 1]]);
+  assert.deepEqual(cause([["discord", "outage"], ["data"]]).map((e) => e[0]).sort(), ["database", "discord"], "bot muet et base lente : deux causes distinctes");
+  assert.deepEqual(cause([["discord", "degraded"], ["data", "outage"]]), [["database", "outage", 2]], "état du bot illisible parce que la base ne répond pas");
+});
+
+test("an isolated slow check is explained even without an incident, services with the same cause grouped", () => {
+  const [e, ...rest] = briefEvents([bad("data", AT), bad("tv", AT, "degraded", 2541)], []);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([e.at, e.state, e.ms, e.names, e.label], [AT, "degraded", 2548, ["Zero Limit TV", "Données et API"], "ralentissement"]);
+  assert.match(e.text, /base de données/);
   assert.deepEqual(briefEvents([], []), []);
 });
 
@@ -192,10 +218,10 @@ test("checks already covered by an incident are not listed twice; other services
   const incident = { component: "tv", started_at: "2026-12-22T10:05:02Z", resolved_at: "2026-12-22T10:15:02Z" };
   const rows = [
     bad("tv", "2026-12-23T08:00:01Z"),
-    bad("tv", "2026-12-22T10:10:01Z", "outage", null),
-    bad("tv", "2026-12-22T10:05:01Z", "outage", null),
+    bad("tv", "2026-12-22T10:10:01Z", "outage"),
+    bad("tv", "2026-12-22T10:05:01Z", "outage"),
     bad("data", "2026-12-22T10:05:01Z"),
-    bad("tv", "2026-12-22T10:00:01Z", "outage", null)
+    bad("tv", "2026-12-22T10:00:01Z", "outage")
   ];
   assert.deepEqual(briefEvents(rows, [incident]).map((e) => [e.at, e.names.join()]), [
     ["2026-12-23T08:00:01Z", "Zero Limit TV"],
@@ -205,11 +231,17 @@ test("checks already covered by an incident are not listed twice; other services
   assert.deepEqual(briefEvents(rows.filter((r) => r.component === "tv"), [open]), [], "incident en cours : tout est couvert");
 });
 
-test("brief events: most recent first, bounded, slow and unanswered checks kept apart", () => {
+test("brief events: most recent first and bounded", () => {
   const rows = Array.from({ length: 30 }, (_, i) => bad("tv", new Date(Date.UTC(2026, 11, 1 + (i % 20), i)).toISOString()));
   const events = briefEvents(rows, []);
   assert.equal(events.length, 20);
   assert.deepEqual(events.map((e) => e.at), events.map((e) => e.at).sort().reverse());
-  const at = "2026-12-24T00:25:03Z";
-  assert.deepEqual(briefEvents([bad("tv", at), bad("id", at, "outage", null)], []).map((e) => [e.state, e.ms]), [["degraded", 2548], ["outage", null]]);
+});
+
+test("incidents carry the same ready explanations, from the check that opened them", () => {
+  const incident = { component: "tv", state: "outage", started_at: "2026-12-22T10:05:02Z" };
+  const shared = [bad("tv", "2026-12-22T10:05:01Z", "outage"), bad("data", "2026-12-22T10:05:01Z", "outage")];
+  assert.equal(explainIncident(incident, shared).text, explain("database", "outage").text);
+  assert.equal(explainIncident(incident, []).text, explain("tv", "outage").text, "mesures purgées : explication du service seul");
+  assert.equal(explainIncident(incident, [bad("data", "2026-12-22T14:00:00Z")]).text, explain("tv", "outage").text);
 });
