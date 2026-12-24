@@ -17,6 +17,13 @@ function duration(a, b) {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 }
 
+const fmtSeconds = (ms) => `${(ms / 1000).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
+function briefText(e) {
+  if (e.state === "outage") return "une seule vérification sans réponse correcte";
+  if (typeof e.ms !== "number") return "une seule vérification incomplète";
+  return `une seule vérification lente (réponse en ${fmtSeconds(e.ms)})`;
+}
+
 function Bars({ data }) {
   if (!data) return null;
   return (
@@ -62,6 +69,7 @@ export function StatusBoard({ initial }) {
   }, []);
 
   const history = data.history || { available: false, components: {}, incidents: [] };
+  const brief = history.brief || [];
 
   return (
     <div className="st-root">
@@ -114,16 +122,38 @@ export function StatusBoard({ initial }) {
               <li key={i.id} className={`st-incident st-${i.resolvedAt ? "operational" : i.state}`}>
                 <span className="st-dot" aria-hidden="true" />
                 <div>
-                  <h3>{i.name} : {i.state === "outage" ? "panne" : "ralentissements"}</h3>
+                  <h3>{i.name} : {i.label}</h3>
                   <p>
                     Début {fmt(i.startedAt)}
                     {i.resolvedAt ? ` · rétabli ${fmt(i.resolvedAt)} · durée ${duration(i.startedAt, i.resolvedAt)}` : " · en cours"}
                   </p>
+                  <p>{i.text}</p>
                 </div>
               </li>
             ))}
           </ul>
         )}
+
+        {brief.length > 0 ? (
+          <>
+            <h2 className="st-title st-title-gap">Perturbations passagères</h2>
+            <p className="st-explain">
+              Une seule vérification lente ou sans réponse suffit à colorer la barre du jour. Sans confirmation par une deuxième vérification de suite, ce n’est pas un incident.
+            </p>
+            <ul className="st-incidents">
+              {brief.map((e) => (
+                <li key={e.id} className={`st-incident st-${e.state}`}>
+                  <span className="st-dot" aria-hidden="true" />
+                  <div>
+                    <h3>{e.names.join(", ")} : {e.label}</h3>
+                    <p>{fmt(e.at)} · {briefText(e)}</p>
+                    <p>{e.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
 
         <p className="st-note">
           Vérifications automatiques réelles toutes les 5 minutes ; un incident est ouvert après deux vérifications défaillantes
