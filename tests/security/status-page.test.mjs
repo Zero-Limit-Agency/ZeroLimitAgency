@@ -175,3 +175,41 @@ test("the status page can be discovered: sitemap declared and served, followed l
   assert.match(await read("app/status-page/page.js"), /index: true, follow: true/);
   assert.match(await read("components/site/chrome.jsx"), /href="https:\/\/status\.zerolimit\.agency"/);
 });
+
+import { briefEvents } from "../../lib/status/checks.js";
+
+const bad = (component, checked_at, state = "degraded", ms = 2548) => ({ component, checked_at, state, ms });
+
+test("an isolated slow check is explained even without an incident, services of the same check grouped", () => {
+  const at = "2026-12-24T00:25:03.947Z";
+  assert.deepEqual(briefEvents([bad("tv", at, "degraded", 2541), bad("data", at)], []), [
+    { id: `${at}-degraded`, at, state: "degraded", ms: 2548, names: ["Zero Limit TV", "Données et API"] }
+  ]);
+  assert.deepEqual(briefEvents([], []), []);
+});
+
+test("checks already covered by an incident are not listed twice; other services and dates still are", () => {
+  const incident = { component: "tv", started_at: "2026-12-22T10:05:02Z", resolved_at: "2026-12-22T10:15:02Z" };
+  const rows = [
+    bad("tv", "2026-12-23T08:00:01Z"),
+    bad("tv", "2026-12-22T10:10:01Z", "outage", null),
+    bad("tv", "2026-12-22T10:05:01Z", "outage", null),
+    bad("data", "2026-12-22T10:05:01Z"),
+    bad("tv", "2026-12-22T10:00:01Z", "outage", null)
+  ];
+  assert.deepEqual(briefEvents(rows, [incident]).map((e) => [e.at, e.names.join()]), [
+    ["2026-12-23T08:00:01Z", "Zero Limit TV"],
+    ["2026-12-22T10:05:01Z", "Données et API"]
+  ]);
+  const open = { component: "tv", started_at: "2026-12-22T10:05:02Z", resolved_at: null };
+  assert.deepEqual(briefEvents(rows.filter((r) => r.component === "tv"), [open]), [], "incident en cours : tout est couvert");
+});
+
+test("brief events: most recent first, bounded, slow and unanswered checks kept apart", () => {
+  const rows = Array.from({ length: 30 }, (_, i) => bad("tv", new Date(Date.UTC(2026, 11, 1 + (i % 20), i)).toISOString()));
+  const events = briefEvents(rows, []);
+  assert.equal(events.length, 20);
+  assert.deepEqual(events.map((e) => e.at), events.map((e) => e.at).sort().reverse());
+  const at = "2026-12-24T00:25:03Z";
+  assert.deepEqual(briefEvents([bad("tv", at), bad("id", at, "outage", null)], []).map((e) => [e.state, e.ms]), [["degraded", 2548], ["outage", null]]);
+});
